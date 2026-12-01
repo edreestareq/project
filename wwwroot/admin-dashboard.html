@@ -4,64 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة التحكم الرئيسية للإدارة | KARAJAK AI</title>
-    <link rel="stylesheet" href="/css/karajak.css?v=202611215">
-    <style>
-        .admin-layout {
-            display: grid;
-            grid-template-columns: 260px 1fr;
-            gap: 28px;
-            margin-top: 10px;
-        }
-        .admin-sidebar {
-            background: var(--bg-surface-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 20px 16px;
-            height: fit-content;
-        }
-        .admin-menu {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-top: 16px;
-        }
-        .admin-menu a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 14px;
-            border-radius: var(--radius-sm);
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-            transition: var(--transition);
-        }
-        .admin-menu li.active a, .admin-menu a:hover {
-            background: rgba(139, 92, 246, 0.15);
-            color: #a78bfa;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/karajak.css?v=202612011">
+    <link rel="stylesheet" href="/css/pages/admin-dashboard.css?v=202612011">
+    <link rel="stylesheet" href="/css/utilities.css?v=202612011">
 </head>
 <body>
-    <main class="main-content" style="padding-top:20px;">
+    <main class="main-content u-297837">
         <div class="admin-layout">
             <!-- Sidebar (Figure 5.34) -->
             <aside class="admin-sidebar">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
-                    <div style="width:38px; height:38px; border-radius:8px; background:linear-gradient(135deg, #6366f1, #4f46e5); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.2rem;">K</div>
+                <div class="u-d12c6f">
+                    <div class="u-1e59a7">K</div>
                     <div>
-                        <h4 style="margin:0; font-size:1.1rem; font-weight:900; letter-spacing:0.5px;">KARAJAK</h4>
-                        <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;">ADMIN CONSOLE</span>
+                        <h4 class="u-f814cb">KARAJAK</h4>
+                        <span class="u-b851e3">ADMIN CONSOLE</span>
                     </div>
                 </div>
 
-                <div style="display:flex; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border-color);">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" style="width:42px; height:42px; border-radius:50%; object-fit:cover;">
+                <div class="u-326264">
+                    <img class="u-fcb1c1" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80">
                     <div>
-                        <div style="font-weight:700; font-size:0.92rem;">مسؤول النظام (Admin)</div>
-                        <div style="font-size:0.75rem; color:#a78bfa; font-weight:700;">صلاحيات كاملة • متصل</div>
+                        <div class="u-8fbbf2">مسؤول النظام (Admin)</div>
+                        <div class="u-103a90">صلاحيات كاملة • متصل</div>
                     </div>
                 </div>
 
@@ -72,18 +36,18 @@
                     <li><a href="/admin-transactions.html">💳 السجل المالي</a></li>
                     <li><a href="/admin-reports.html">🚨 الشكاوى والبلاغات</a></li>
                     <li><a href="/admin-settings.html">⚙️ إعدادات المنصة</a></li>
-                    <li style="margin-top:16px; border-top:1px solid var(--border-color); padding-top:10px;"><a href="javascript:void(0)" onclick="logoutUser()" style="color:#ef4444;">🚪 تسجيل الخروج</a></li>
+                    <li class="u-3164f0"><a class="u-827453" href="javascript:void(0)" onclick="logoutUser()">🚪 تسجيل الخروج</a></li>
                 </ul>
             </aside>
 
             <!-- Main Content Area (Figure 5.34) -->
             <div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:10px;">
+                <div class="u-79150b">
                     <div>
-                        <h2 style="font-size:1.8rem; font-weight:800;">لوحة المراقبة والإدارة</h2>
-                        <p style="color:var(--text-secondary); font-size:0.88rem;">إحصائيات فورية للمنصة، حركة المبيعات، ومراقبة تدفق المركبات.</p>
+                        <h2 class="u-2eb8e1">لوحة المراقبة والإدارة</h2>
+                        <p class="u-42364f">إحصائيات فورية للمنصة، حركة المبيعات، ومراقبة تدفق المركبات.</p>
                     </div>
-                    <div style="display:flex; gap:10px;">
+                    <div class="u-2be0d8">
                         <a href="/admin-listings.html" class="btn btn-primary btn-sm">🛡️ مراجعة الإعلانات المعلقة</a>
                     </div>
                 </div>
@@ -102,45 +66,45 @@
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">حجم التداول المالي</div>
-                        <div class="stat-value" style="color:var(--accent-orange);">--</div>
+                        <div class="stat-value u-a8a7ef">--</div>
                         <div class="stat-delta positive">إجمالي المعاملات المحققة</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">البلاغات المعلقة</div>
-                        <div class="stat-value" style="color:var(--accent-red);">--</div>
+                        <div class="stat-value u-93d558">--</div>
                         <div class="stat-delta negative">تتطلب المراجعة</div>
                     </div>
                 </div>
 
                 <!-- Growth Chart & Recent Activity (Figure 5.34) -->
-                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:24px; margin-bottom:28px;">
-                    <div style="background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:24px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                            <h4 style="font-size:1.05rem; font-weight:700;">نمو المنصة وتدفق الإعلانات</h4>
+                <div class="u-c47d65 grid-stack-md">
+                    <div class="u-5cd830">
+                        <div class="u-b4137a">
+                            <h4 class="u-fcd00b">نمو المنصة وتدفق الإعلانات</h4>
                             <span class="status-chip status-active">مباشر • AI Engine</span>
                         </div>
-                        <div style="height:160px; background:linear-gradient(180deg, rgba(249,115,22,0.15), transparent); border-bottom:2px solid var(--accent-orange); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center;">
-                            <div style="background:rgba(0,0,0,0.6); padding:10px 20px; border-radius:var(--radius-sm); border:1px solid var(--border-color); text-align:center;">
-                                <div style="font-size:0.75rem; color:var(--text-muted);">نمو سنوي قياسي</div>
-                                <div style="font-size:1.25rem; font-weight:800; color:var(--accent-orange);">+ 2,403 مستخدم جديد شهرياً</div>
+                        <div class="u-1226a3">
+                            <div class="u-39aa24">
+                                <div class="u-c00d21">نمو سنوي قياسي</div>
+                                <div class="u-4f57f3">+ 2,403 مستخدم جديد شهرياً</div>
                             </div>
                         </div>
                     </div>
 
-                    <div style="background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:24px;">
-                        <h4 style="font-size:1.05rem; font-weight:700; margin-bottom:16px;">آخر العمليات</h4>
-                        <div style="display:flex; flex-direction:column; gap:14px; font-size:0.85rem;">
+                    <div class="u-5cd830">
+                        <h4 class="u-f18b95">آخر العمليات</h4>
+                        <div class="u-f4d1ed">
                             <div>
                                 <strong>إضافة سيارة جديدة:</strong> Porsche 911 GT3
-                                <div style="font-size:0.75rem; color:var(--text-muted);">منذ 5 دقائق • بانتظار التدقيق</div>
+                                <div class="u-c00d21">منذ 5 دقائق • بانتظار التدقيق</div>
                             </div>
-                            <div style="color:#34d399;">
+                            <div class="u-138865">
                                 <strong>عملية دفع ناجحة:</strong> دفعة حجز مؤكدة
-                                <div style="font-size:0.75rem; color:var(--text-muted);">منذ نصف ساعة</div>
+                                <div class="u-c00d21">منذ نصف ساعة</div>
                             </div>
                             <div>
                                 <strong>توثيق معرض:</strong> تم اعتماد وثائق تاجر
-                                <div style="font-size:0.75rem; color:var(--text-muted);">منذ ساعتين</div>
+                                <div class="u-c00d21">منذ ساعتين</div>
                             </div>
                         </div>
                     </div>
@@ -149,7 +113,7 @@
                 <!-- Inventory Overview Table (Figure 5.34) -->
                 <div class="data-table-container">
                     <div class="table-toolbar">
-                        <h4 style="font-weight:700;">نظرة عامة على المركبات والإعلانات المعروضة</h4>
+                        <h4 class="u-47e5cc">نظرة عامة على المركبات والإعلانات المعروضة</h4>
                         <a href="/api/admin/transactions/export-csv" class="btn btn-primary btn-sm">📥 تصدير التقرير CSV</a>
                     </div>
                     <table class="data-table">
@@ -172,8 +136,8 @@
         </div>
     </main>
 
-    <script src="/js/auth.js?v=202611215"></script>
-    <script src="/js/admin.js?v=202611215"></script>
+    <script src="/js/auth.js?v=202612011"></script>
+    <script src="/js/admin.js?v=202612011"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             renderHeader("admin-dashboard");

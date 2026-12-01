@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using AspnetStarterApp.Application.DTOs;
 using AspnetStarterApp.Application.Interfaces;
 
@@ -10,10 +11,28 @@ namespace AspnetStarterApp.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly IConfiguration _config;
 
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService, IConfiguration config)
         {
             _authService = authService;
+            _config = config;
+        }
+
+        [HttpGet("google-config")]
+        public IActionResult GetGoogleConfig()
+        {
+            var clientId = _config["Google:ClientId"] ?? string.Empty;
+            return Ok(new { configured = !string.IsNullOrWhiteSpace(clientId), clientId });
+        }
+
+        [HttpPost("google")]
+        public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginDto dto)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var result = await _authService.GoogleLoginAsync(dto);
+            if (!result.Success) return Unauthorized(result);
+            return Ok(result);
         }
 
         [HttpPost("register")]

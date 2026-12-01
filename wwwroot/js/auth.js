@@ -105,33 +105,13 @@ function showToast(message, type = 'success') {
 
     const toast = document.createElement('div');
     toast.id = 'karajak-toast';
-    const bgColor = type === 'error' ? '#ef4444' : (type === 'warning' ? '#f59e0b' : '#10b981');
-
-    toast.style.cssText = `
-        position: fixed;
-        bottom: 28px;
-        right: 28px;
-        background: ${bgColor};
-        color: #ffffff;
-        padding: 14px 24px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 0.92rem;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-        z-index: 100000;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        direction: rtl;
-    `;
+    toast.className = `toast-notice toast-${type === 'error' ? 'error' : (type === 'warning' ? 'warning' : 'success')}`;
 
     toast.innerHTML = `<span>${type === 'error' ? '✕' : '✓'}</span><span>${message}</span>`;
     document.body.appendChild(toast);
 
     setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.4s ease';
+        toast.classList.add('toast-hide');
         setTimeout(() => toast.remove(), 400);
     }, 3500);
 }
@@ -260,7 +240,7 @@ function initSidebarToggle() {
 
     const reopenBar = document.createElement('div');
     reopenBar.className = 'sidebar-reopen-bar';
-    reopenBar.style.display = 'none';
+    reopenBar.classList.add('is-hidden');
     reopenBar.innerHTML = '<button type="button" class="btn btn-outline btn-sm" aria-label="إظهار القائمة الجانبية">☰ القائمة</button>';
     layout.parentNode.insertBefore(reopenBar, layout);
     const openBtn = reopenBar.querySelector('button');
@@ -273,7 +253,7 @@ function initSidebarToggle() {
 
     const apply = (collapsed, persist) => {
         layout.classList.toggle('sidebar-collapsed', collapsed);
-        reopenBar.style.display = collapsed ? 'block' : 'none';
+        reopenBar.classList.toggle('is-hidden', !collapsed);
         backdrop.classList.toggle('show', !collapsed && isMobile());
         openBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         if (persist) localStorage.setItem(SIDEBAR_STATE_KEY, collapsed ? '1' : '0');
@@ -302,3 +282,75 @@ function initSidebarToggle() {
 }
 
 document.addEventListener('DOMContentLoaded', initSidebarToggle);
+
+// ─── Real Google OAuth Sign-In (Buyer & Seller) ─────────────────────────────────
+async function initGoogleAuth(containerId, role, redirectUrl, errorBoxId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const showErr = (msg) => {
+        const box = errorBoxId ? document.getElementById(errorBoxId) : null;
+        if (box) {
+            box.innerText = msg;
+            box.classList.remove('is-hidden');
+        } else {
+            showToast(msg, 'error');
+        }
+    };
+
+    try {
+        const res = await fetch('/api/auth/google-config');
+        const cfg = res.ok ? await res.json() : { configured: false };
+
+        if (!cfg.configured || !cfg.clientId) {
+            container.innerHTML = `<button type="button" class="btn btn-outline u-0717d6" id="google-unconfigured-btn">🌐 المتابعة عبر Google</button>`;
+            container.querySelector('#google-unconfigured-btn').onclick = () => {
+                showErr('لتفعيل الدخول بحساب Google، أضف Google:ClientId في ملف appsettings.Development.json وأعد تشغيل السيرفر.');
+            };
+            return;
+        }
+
+        const renderGsi = () => {
+            if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
+            window.google.accounts.id.initialize({
+                client_id: cfg.clientId,
+                callback: async (response) => {
+                    try {
+                        const authRes = await fetch('/api/auth/google', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ idToken: response.credential, role: role })
+                        });
+                        const data = await authRes.json();
+                        if (!authRes.ok || !data.success) {
+                            showErr(data.message || 'فشل تسجيل الدخول عبر Google.');
+                            return;
+                        }
+                        sessionStorage.setItem('karajak_token', data.token);
+                        sessionStorage.setItem('karajak_user', JSON.stringify(data.user));
+                        const actualRole = (data.user?.role || '').toLowerCase();
+                        window.location.href = actualRole === 'seller' ? '/seller-dashboard.html' : (redirectUrl || '/buyer-dashboard.html');
+                    } catch (err) {
+                        showErr('تعذر الاتصال بالخادم أثناء التحقق من Google.');
+                    }
+                }
+            });
+            window.google.accounts.id.renderButton(container, {
+                theme: 'filled_black',
+                size: 'large',
+                width: container.offsetWidth || 320,
+                text: 'continue_with'
+            });
+            return true;
+        };
+
+        if (!renderGsi()) {
+            let tries = 0;
+            const t = setInterval(() => {
+                if (renderGsi() || ++tries > 20) clearInterval(t);
+            }, 250);
+        }
+    } catch (err) {
+        console.error('[initGoogleAuth]', err);
+    }
+}

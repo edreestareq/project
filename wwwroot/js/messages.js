@@ -90,18 +90,18 @@ function renderConversationsList(list) {
                 <img src="${escapeHtml(avatar)}" class="user-avatar" alt="">
                 <div class="conv-body">
                     <div class="conv-row">
-                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                        <div class="u-80a6be">
                             <h4>${escapeHtml(c.otherUserName)}</h4>
-                            <span style="font-size:0.7rem; color:var(--text-muted); background:rgba(255,255,255,0.06); padding:2px 8px; border-radius:99px;">${roleLabel}</span>
+                            <span class="u-0b2299">${roleLabel}</span>
                         </div>
                         <span class="conv-time">${formatChatTime(c.lastMessageTime)}</span>
                     </div>
-                    ${carTitle ? `<div class="conv-car" style="margin-top:2px;">🚗 ${escapeHtml(carTitle)}</div>` : ''}
-                    <div class="conv-row" style="margin-top:4px;">
+                    ${carTitle ? `<div class="conv-car u-69c788">🚗 ${escapeHtml(carTitle)}</div>` : ''}
+                    <div class="conv-row u-07c6a7">
                         <p class="conv-last">${escapeHtml(c.lastMessage)}</p>
-                        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                        <div class="u-977ca7">
                             ${badge}
-                            <span style="font-size:0.78rem; color:var(--accent-orange); font-weight:700;">فتح المحادثة ←</span>
+                            <span class="u-c6fbf7">فتح المحادثة ←</span>
                         </div>
                     </div>
                 </div>
@@ -115,8 +115,8 @@ function backToConversationsList() {
     activeCarId = null;
     const listView = document.getElementById('conversations-view');
     const threadView = document.getElementById('thread-view');
-    if (threadView) threadView.style.display = 'none';
-    if (listView) listView.style.display = 'block';
+    if (threadView) threadView.classList.add('is-hidden');
+    if (listView) listView.classList.remove('is-hidden');
 
     const user = getUser();
     if (user) loadConversations(user.id, true);
@@ -151,8 +151,8 @@ async function openChatThread(otherUserId, carId = null, silent = false) {
 
     const listView = document.getElementById('conversations-view');
     const threadView = document.getElementById('thread-view');
-    if (listView) listView.style.display = 'none';
-    if (threadView) threadView.style.display = 'flex';
+    if (listView) listView.classList.add('is-hidden');
+    if (threadView) threadView.classList.remove('is-hidden');
 
     try {
         const q = carId ? `&carId=${carId}` : '';
@@ -174,7 +174,7 @@ async function openChatThread(otherUserId, carId = null, silent = false) {
 
         const carHeader = document.getElementById('thread-car-header');
         if (car && carHeader) {
-            carHeader.style.display = 'flex';
+            carHeader.classList.remove('is-hidden');
             const img = (car.images && car.images.length > 0) ? car.images[0].imageUrl : NO_CAR_IMAGE;
             document.getElementById('thread-car-img').src = img;
             document.getElementById('thread-car-title').innerText = `${car.year} ${car.brand} ${car.model}`;
@@ -185,14 +185,14 @@ async function openChatThread(otherUserId, carId = null, silent = false) {
             const bookBtn = document.getElementById('thread-car-book');
             if (bookBtn) {
                 if ((user.role || '').toLowerCase() === 'buyer' && car.status === 'Available') {
-                    bookBtn.style.display = 'inline-flex';
+                    bookBtn.classList.remove('is-hidden');
                     bookBtn.href = `/checkout.html?carId=${car.id}`;
                 } else {
-                    bookBtn.style.display = 'none';
+                    bookBtn.classList.add('is-hidden');
                 }
             }
         } else if (carHeader) {
-            carHeader.style.display = 'none';
+            carHeader.classList.add('is-hidden');
         }
 
         const threadEl = document.getElementById('active-chat-messages');

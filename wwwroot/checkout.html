@@ -4,19 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تأكيد الحجز والدفع الآمن | KARAJAK AI</title>
-    <link rel="stylesheet" href="/css/karajak.css?v=202611215">
+    <link rel="stylesheet" href="/css/karajak.css?v=202612011">
+    <link rel="stylesheet" href="/css/utilities.css?v=202612011">
 </head>
 <body>
-    <main class="main-content" style="max-width:1000px; padding-top:20px;">
+    <main class="main-content u-cc28f2">
         <!-- Clean Checkout Header -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
-            <a href="/buyer-dashboard.html" class="btn btn-outline btn-sm" style="font-weight:700;">← العودة إلى حجوزاتي</a>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-size:0.85rem; color:#10b981; font-weight:700;">🔒 بوابة الدفع الآمن المشفرة 256-bit</span>
+        <div class="u-88b6e1">
+            <a href="/buyer-dashboard.html" class="btn btn-outline btn-sm u-47e5cc">← العودة إلى حجوزاتي</a>
+            <div class="u-598951">
+                <span class="u-d82760">🔒 بوابة الدفع الآمن المشفرة 256-bit</span>
             </div>
         </div>
         <!-- Stepper (Figure 5.49 & 135) -->
-        <div class="checkout-steps" style="margin: 20px 0 32px;">
+        <div class="checkout-steps u-38ac42">
             <div id="step-tab-1" class="checkout-step active">
                 <span class="step-num">1</span> موعد التسليم والمعاينة
             </div>
@@ -32,86 +33,86 @@
         <div id="step-1-content">
             <div class="checkout-layout">
                 <div>
-                    <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:6px;">تسليم ومعاينة المركبة</h2>
-                    <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:24px;">اختر الموعد المناسب لحضورك إلى مركز تسليم KARAJAK لإتمام الفحص الفني واستلام العقد والمفاتيح.</p>
+                    <h2 class="u-e621b9">تسليم ومعاينة المركبة</h2>
+                    <p class="u-b8cbba">اختر الموعد المناسب لحضورك إلى مركز تسليم KARAJAK لإتمام الفحص الفني واستلام العقد والمفاتيح.</p>
 
-                    <div style="margin-bottom:20px;">
-                        <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:10px;">اختر يوم التسليم المفضل</label>
-                        <div style="display:flex; gap:12px;">
-                            <div class="btn btn-outline" style="flex:1; text-align:center; padding:12px; border-color:var(--accent-orange); background:rgba(249,115,22,0.1);">
-                                <div style="font-size:0.75rem; color:var(--accent-orange); font-weight:700;">الإثنين</div>
-                                <div style="font-size:1.3rem; font-weight:900;">24</div>
-                                <div style="font-size:0.7rem; color:var(--text-muted);">نوفمبر</div>
+                    <div class="u-57e800">
+                        <label class="u-87263c">اختر يوم التسليم المفضل</label>
+                        <div class="u-cf1604">
+                            <div class="btn btn-outline u-1a5537">
+                                <div class="u-ff7b64">الإثنين</div>
+                                <div class="u-82543c">24</div>
+                                <div class="u-7f3a6c">نوفمبر</div>
                             </div>
-                            <div class="btn btn-outline" style="flex:1; text-align:center; padding:12px;">
-                                <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">الثلاثاء</div>
-                                <div style="font-size:1.3rem; font-weight:900;">25</div>
-                                <div style="font-size:0.7rem; color:var(--text-muted);">نوفمبر</div>
+                            <div class="btn btn-outline u-ba01a1">
+                                <div class="u-106bf3">الثلاثاء</div>
+                                <div class="u-82543c">25</div>
+                                <div class="u-7f3a6c">نوفمبر</div>
                             </div>
-                            <div class="btn btn-outline" style="flex:1; text-align:center; padding:12px;">
-                                <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">الأربعاء</div>
-                                <div style="font-size:1.3rem; font-weight:900;">26</div>
-                                <div style="font-size:0.7rem; color:var(--text-muted);">نوفمبر</div>
+                            <div class="btn btn-outline u-ba01a1">
+                                <div class="u-106bf3">الأربعاء</div>
+                                <div class="u-82543c">26</div>
+                                <div class="u-7f3a6c">نوفمبر</div>
                             </div>
                         </div>
                     </div>
 
-                    <div style="margin-bottom:24px;">
-                        <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:10px;">اختر الوقت المناسب</label>
-                        <div style="display:flex; gap:12px;">
-                            <button type="button" class="btn btn-outline time-slot-btn active" style="flex:1;" onclick="setTime('09:00 AM', this)">🕒 09:00 صباحاً</button>
-                            <button type="button" class="btn btn-outline time-slot-btn" style="flex:1;" onclick="setTime('01:30 PM', this)">🕒 01:30 ظهراً</button>
-                            <button type="button" class="btn btn-outline time-slot-btn" style="flex:1;" onclick="setTime('04:00 PM', this)">🕒 04:00 عصراً</button>
+                    <div class="u-0d4573">
+                        <label class="u-87263c">اختر الوقت المناسب</label>
+                        <div class="u-cf1604">
+                            <button type="button" class="btn btn-outline time-slot-btn active u-d2dc0a" onclick="setTime('09:00 AM', this)">🕒 09:00 صباحاً</button>
+                            <button type="button" class="btn btn-outline time-slot-btn u-d2dc0a" onclick="setTime('01:30 PM', this)">🕒 01:30 ظهراً</button>
+                            <button type="button" class="btn btn-outline time-slot-btn u-d2dc0a" onclick="setTime('04:00 PM', this)">🕒 04:00 عصراً</button>
                         </div>
                     </div>
 
-                    <div style="background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); border-radius:var(--radius-md); padding:16px; margin-bottom:24px;">
-                        <strong style="color:#60a5fa; font-size:0.92rem;">🛡️ ضمان وحماية KARAJAK</strong>
-                        <p style="font-size:0.82rem; color:var(--text-secondary); margin-top:4px;">المبلغ مدفوع في حساب ضمان آمن (Escrow) ولا يتم تحويله للتاجر إلا بعد استلامك للمركبة وتأكيد مطابقتها الكاملة.</p>
+                    <div class="u-5c1164">
+                        <strong class="u-6db80b">🛡️ ضمان وحماية KARAJAK</strong>
+                        <p class="u-7d1289">المبلغ مدفوع في حساب ضمان آمن (Escrow) ولا يتم تحويله للتاجر إلا بعد استلامك للمركبة وتأكيد مطابقتها الكاملة.</p>
                     </div>
 
-                    <button class="btn btn-primary btn-lg" style="width:100%;" onclick="nextStep(2)">متابعة إلى وسيلة الدفع ←</button>
-                    <div style="text-align:center; font-size:0.75rem; color:var(--text-muted); margin-top:10px;">🔒 عملية حجز مشفرة ومحمية 256-bit</div>
+                    <button class="btn btn-primary btn-lg u-be70d9" onclick="nextStep(2)">متابعة إلى وسيلة الدفع ←</button>
+                    <div class="u-dd2fea">🔒 عملية حجز مشفرة ومحمية 256-bit</div>
                 </div>
 
                 <!-- Order Summary Box (Figure 5.49) -->
                 <div class="order-summary-card">
-                    <img id="order-car-img" src="https://images.unsplash.com/photo-1541348263662-e0c82661ba75?auto=format&fit=crop&w=600&q=80" style="width:100%; height:130px; object-fit:cover; border-radius:var(--radius-sm); margin-bottom:12px;">
-                    <span class="status-chip status-active" style="margin-bottom:8px;">فحص معتمد</span>
-                    <h3 id="order-car-title" style="font-size:1.15rem; font-weight:800;">المركبة المختارة</h3>
-                    <div style="color:var(--text-muted); font-size:0.8rem; margin-bottom:16px;">حجز رسمي عبر منصة KARAJAK</div>
+                    <img class="u-e4f0c1" id="order-car-img" src="https://images.unsplash.com/photo-1541348263662-e0c82661ba75?auto=format&fit=crop&w=600&q=80">
+                    <span class="status-chip status-active u-a0fcf2">فحص معتمد</span>
+                    <h3 class="u-69923a" id="order-car-title">المركبة المختارة</h3>
+                    <div class="u-3a3169">حجز رسمي عبر منصة KARAJAK</div>
 
                     <div class="summary-row">
                         <span>سعر المركبة</span>
-                        <span id="order-price" style="font-weight:700;">$0</span>
+                        <span class="u-47e5cc" id="order-price">$0</span>
                     </div>
                     <div class="summary-row">
                         <span>رسوم الفحص والتسليم</span>
-                        <span style="font-weight:700;">$450</span>
+                        <span class="u-47e5cc">$450</span>
                     </div>
                     <div class="summary-row">
                         <span>الضمان وخدمات النقل</span>
-                        <span style="color:#34d399; font-weight:700;">مشمول مجاناً</span>
+                        <span class="u-d40fda">مشمول مجاناً</span>
                     </div>
                     <div class="summary-row">
                         <span>الرسوم الإدارية المقدرة</span>
-                        <span id="order-taxes" style="font-weight:700;">$0</span>
+                        <span class="u-47e5cc" id="order-taxes">$0</span>
                     </div>
                     <div class="summary-row total">
                         <span>المبلغ الإجمالي</span>
-                        <span id="order-total" style="color:var(--accent-orange);">$0</span>
+                        <span class="u-a8a7ef" id="order-total">$0</span>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- STEP 2: Payment Methods (Figure 135) -->
-        <div id="step-2-content" style="display:none;">
-            <div style="background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:32px; max-width:650px; margin:0 auto;">
-                <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:16px; border-bottom:1px solid var(--border-color); margin-bottom:24px;">
+        <div class="is-hidden" id="step-2-content">
+            <div class="u-cdc0ab">
+                <div class="u-90f3ba">
                     <div>
-                        <h2 style="font-size:1.4rem; font-weight:800;">اختر وسيلة الدفع الآمنة</h2>
-                        <div style="font-size:0.85rem; color:var(--text-muted);">الإجمالي: <strong id="step2-total" style="color:var(--accent-orange);">$0</strong></div>
+                        <h2 class="u-e464f4">اختر وسيلة الدفع الآمنة</h2>
+                        <div class="u-cd5a50">الإجمالي: <strong class="u-a8a7ef" id="step2-total">$0</strong></div>
                     </div>
                     <span class="status-chip status-active">SSL ENCRYPTED</span>
                 </div>
@@ -122,28 +123,28 @@
                     <div class="payment-tab" onclick="setPaymentMethod('Cash', this)">💵 دفع عند المعاينة</div>
                 </div>
 
-                <div style="margin-bottom:16px;">
-                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">اسم حامل البطاقة</label>
+                <div class="u-efb699">
+                    <label class="u-9504a0">اسم حامل البطاقة</label>
                     <input type="text" class="form-control" value="Ali Hassan">
                 </div>
 
-                <div style="margin-bottom:16px;">
-                    <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">رقم البطاقة</label>
+                <div class="u-efb699">
+                    <label class="u-9504a0">رقم البطاقة</label>
                     <input type="text" class="form-control" value="4532 •••• •••• 4421">
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:20px;">
+                <div class="u-c406e5 grid-stack-sm">
                     <div>
-                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">تاريخ الانتهاء</label>
+                        <label class="u-9504a0">تاريخ الانتهاء</label>
                         <input type="text" class="form-control" value="08 / 28">
                     </div>
                     <div>
-                        <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px;">رمز الأمان (CVV)</label>
+                        <label class="u-9504a0">رمز الأمان (CVV)</label>
                         <input type="password" class="form-control" value="882">
                     </div>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:28px;">
+                <div class="u-d4e335">
                     <button class="btn btn-outline" onclick="nextStep(1)">← الرجوع إلى الموعد</button>
                     <button class="btn btn-primary btn-lg" onclick="executeCheckoutPayment()">تأكيد ودفع الحجز الآن ←</button>
                 </div>
@@ -151,20 +152,20 @@
         </div>
 
         <!-- STEP 3: Payment Successful Confirmation (Figure 136) -->
-        <div id="step-3-content" style="display:none;">
-            <div style="background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:36px; max-width:850px; margin:0 auto; text-align:center;">
-                <div style="width:68px; height:68px; background:rgba(16,185,129,0.2); color:#34d399; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.2rem; margin:0 auto 16px;">
+        <div class="is-hidden" id="step-3-content">
+            <div class="u-7a2b05">
+                <div class="u-40e620">
                     ✓
                 </div>
-                <h1 style="font-size:2.2rem; font-weight:900; margin-bottom:6px;">تم تأكيد الحجز والدفع بنجاح!</h1>
-                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:28px;">تم توثيق طلبك رسمياً في نظام KARAJAK برقم مرجعي مؤكد.</p>
+                <h1 class="u-e5273c">تم تأكيد الحجز والدفع بنجاح!</h1>
+                <p class="u-6200e3">تم توثيق طلبك رسمياً في نظام KARAJAK برقم مرجعي مؤكد.</p>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; text-align:right; margin-bottom:28px;">
+                <div class="u-c04847 grid-stack-sm">
                     <!-- Left: Vehicle Handover -->
-                    <div style="background:var(--bg-surface); padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
-                        <h4 style="font-weight:800;">المركبة المحجوزة</h4>
-                        <div style="font-size:1.3rem; font-weight:900; color:var(--accent-orange); margin:4px 0 12px;">مدفوع ومؤكد</div>
-                        <div style="font-size:0.85rem; color:var(--text-secondary); line-height:1.7;">
+                    <div class="u-eaf5f0">
+                        <h4 class="u-7009d8">المركبة المحجوزة</h4>
+                        <div class="u-dea5f8" id="step3-price">مدفوع ومؤكد</div>
+                        <div class="u-bfd2c7">
                             <div>📅 <strong>تاريخ التسليم:</strong> خلال 3 أيام عمل</div>
                             <div>🕒 <strong>الوقت:</strong> 09:00 صباحاً</div>
                             <div>📍 <strong>مكان الاستلام:</strong> مركز تسليم KARAJAK - عمّان</div>
@@ -172,17 +173,17 @@
                     </div>
 
                     <!-- Right: What's Next? (Figure 136) -->
-                    <div style="background:var(--bg-surface); padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
-                        <h4 style="font-weight:800; margin-bottom:12px;">الخطوات التالية</h4>
-                        <ol style="font-size:0.85rem; color:var(--text-secondary); line-height:1.7; padding-right:18px;">
-                            <li style="margin-bottom:8px;">تم إشعار المعرض لتجهيز السيارة وشهادة الفحص الفني.</li>
-                            <li style="margin-bottom:8px;">يمكنك متابعة وتنزيل إيصال الدفع من لوحة تحكم حسابك.</li>
+                    <div class="u-eaf5f0">
+                        <h4 class="u-bd32eb">الخطوات التالية</h4>
+                        <ol class="u-22ddff">
+                            <li class="u-a0fcf2">تم إشعار المعرض لتجهيز السيارة وشهادة الفحص الفني.</li>
+                            <li class="u-a0fcf2">يمكنك متابعة وتنزيل إيصال الدفع من لوحة تحكم حسابك.</li>
                             <li>احضر هويتك الشخصية عند الحضور لمركز التسليم لتوقيع العقد واستلام المفاتيح.</li>
                         </ol>
                     </div>
                 </div>
 
-                <div style="display:flex; justify-content:center; gap:16px;">
+                <div class="u-4c85e2">
                     <a href="/buyer-dashboard.html" class="btn btn-primary btn-lg">الذهاب إلى حجوزاتي وفواتيري →</a>
                     <a href="/marketplace.html" class="btn btn-secondary btn-lg">العودة إلى سوق السيارات</a>
                 </div>
@@ -190,8 +191,8 @@
         </div>
     </main>
 
-    <script src="/js/auth.js?v=202611215"></script>
-    <script src="/js/buyer.js?v=202611215"></script>
+    <script src="/js/auth.js?v=202612011"></script>
+    <script src="/js/buyer.js?v=202612011"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             renderHeader("marketplace");
@@ -199,10 +200,10 @@
         });
 
         function nextStep(step) {
-            document.querySelectorAll("#step-1-content, #step-2-content, #step-3-content").forEach(el => el.style.display = "none");
+            document.querySelectorAll("#step-1-content, #step-2-content, #step-3-content").forEach(el => el.classList.add('is-hidden'));
             document.querySelectorAll(".checkout-step").forEach(el => el.classList.remove("active"));
 
-            document.getElementById(`step-${step}-content`).style.display = "block";
+            document.getElementById(`step-${step}-content`).classList.remove("is-hidden");
             document.getElementById(`step-tab-${step}`).classList.add("active");
             window.scrollTo({ top: 0, behavior: "smooth" });
         }

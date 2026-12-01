@@ -50,10 +50,10 @@ function renderBuyerBookings(bookings) {
 
     if (!bookings || bookings.length === 0) {
         container.innerHTML = `
-            <div style="background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:40px; text-align:center;">
-                <div style="font-size:2.5rem; margin-bottom:12px;">🚗</div>
-                <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:6px;">لا توجد حجوزات نشطة حالياً</h3>
-                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:18px;">تصفح أحدث السيارات الرياضية والفاخرة على سوق KARAJAK وابدأ رحلتك الآن.</p>
+            <div class="u-00a1b0">
+                <div class="u-1790b3">🚗</div>
+                <h3 class="u-d2850d">لا توجد حجوزات نشطة حالياً</h3>
+                <p class="u-9077dc">تصفح أحدث السيارات الرياضية والفاخرة على سوق KARAJAK وابدأ رحلتك الآن.</p>
                 <a href="/marketplace.html" class="btn btn-primary">تصفح سوق السيارات →</a>
             </div>
         `;
@@ -76,31 +76,31 @@ function renderBuyerBookings(bookings) {
 
         let actionButton = '';
         if (isApproved) {
-            actionButton = `<a href="/checkout.html?carId=${b.carId}&bookingId=${b.id}" class="btn btn-primary btn-sm" style="background:#10b981; border:none; padding:8px 18px; font-weight:700;">إتمام الدفع الآن ($${price.toLocaleString()}) ←</a>`;
+            actionButton = `<a href="/checkout.html?carId=${b.carId}&bookingId=${b.id}" class="btn btn-primary btn-sm u-6c6a2d">إتمام الدفع الآن ($${price.toLocaleString()}) ←</a>`;
         } else if (isPaid) {
             actionButton = `<button class="btn btn-outline btn-sm" onclick="alert('إيصال الدفع #${b.payment?.transactionCode || b.id} موثق رسمياً بموجب نظام KARAJAK الآمن')">عرض إيصال الدفع 📄</button>`;
         } else if (isPending) {
-            actionButton = `<span style="font-size:0.82rem; color:var(--text-muted);">بانتظار موافقة المعرض على الحجز...</span>`;
+            actionButton = `<span class="u-4b8e15">بانتظار موافقة المعرض على الحجز...</span>`;
         }
 
         return `
-            <div style="background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:20px; margin-bottom:16px; display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
-                <img src="${img}" style="width:160px; height:105px; border-radius:8px; object-fit:cover;">
-                <div style="flex:1; min-width:260px;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div class="u-cecacb">
+                <img class="u-787512" src="${img}">
+                <div class="u-89a2d9">
+                    <div class="u-bcc9bf">
                         <div>
-                            <span class="status-chip ${statusClass}" style="font-size:0.68rem; padding:2px 8px; font-weight:800;">${statusLabel}</span>
-                            <h3 style="font-size:1.15rem; font-weight:800; margin:6px 0 2px;">${carTitle}</h3>
-                            <div style="font-size:0.8rem; color:var(--text-muted);">المعرض: ${sellerName}</div>
+                            <span class="status-chip ${statusClass} u-9a48ec">${statusLabel}</span>
+                            <h3 class="u-353eec">${carTitle}</h3>
+                            <div class="u-182425">المعرض: ${sellerName}</div>
                         </div>
-                        <div style="text-align:left;">
-                            <div style="font-size:1.35rem; font-weight:900; color:var(--accent-orange);">${formatCurrency(price)}</div>
-                            <div style="font-size:0.72rem; color:var(--text-muted);">رقم الحجز: #${b.id}</div>
+                        <div class="u-6599cf">
+                            <div class="u-56fa09">${formatCurrency(price)}</div>
+                            <div class="u-c9b4f7">رقم الحجز: #${b.id}</div>
                         </div>
                     </div>
 
-                    <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                        <div style="font-size:0.82rem; color:var(--text-secondary);">
+                    <div class="u-d27c0b">
+                        <div class="u-e83c6a">
                             📍 ${b.deliveryLocation || 'مركز تسليم KARAJAK - عمّان'} • 🕒 موعد التسليم: ${formatDate(b.scheduledHandoverDate || b.bookingDate)} (${b.scheduledTimeSlot || '09:00 AM'})
                         </div>
                         <div>
@@ -229,7 +229,7 @@ async function executeCheckoutPayment() {
         if (checkoutCar) {
             const step3H1 = document.querySelector('#step-3-content h4');
             if (step3H1) step3H1.innerText = `${checkoutCar.year} ${checkoutCar.brand} ${checkoutCar.model}`;
-            const step3Price = document.querySelector('#step-3-content div[style*="font-size:1.3rem"]');
+            const step3Price = document.querySelector('#step3-price');
             if (step3Price) step3Price.innerText = formatCurrency(checkoutCar.price);
         }
 

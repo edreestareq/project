@@ -41,7 +41,7 @@ function renderDashboardInventoryTable(cars) {
     if (!tbody) return;
 
     if (!cars || cars.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">لا توجد مركبات مضافة حتى الآن.</td></tr>';
+        tbody.innerHTML = '<tr><td class="u-929123" colspan="6">لا توجد مركبات مضافة حتى الآن.</td></tr>';
         return;
     }
 
@@ -53,7 +53,7 @@ function renderDashboardInventoryTable(cars) {
         let actionBtn = `<a href="/car-details.html?id=${car.id}" class="btn btn-outline btn-sm">معاينة</a>`;
         if (isPending) {
             actionBtn = `
-                <div style="display:flex; gap:6px;" id="dashboard-actions-${car.id}">
+                <div class="u-b29cf5" id="dashboard-actions-${car.id}">
                     <button class="btn btn-primary btn-sm" onclick="openListingReview(${car.id}, true)">🔍 فحص وتدقيق</button>
                 </div>
             `;
@@ -66,11 +66,11 @@ function renderDashboardInventoryTable(cars) {
             <tr id="dashboard-car-row-${car.id}">
                 <td>
                     <strong>${car.brand} ${car.model} (${car.year})</strong>
-                    <div style="font-size:0.75rem; color:var(--text-muted);">${car.mileage.toLocaleString()} mi • ${car.fuelType}</div>
+                    <div class="u-c00d21">${car.mileage.toLocaleString()} mi • ${car.fuelType}</div>
                 </td>
                 <td>${sellerName}</td>
                 <td>${dateStr}</td>
-                <td style="font-weight:700; color:var(--accent-orange);">${formatCurrency(car.price)}</td>
+                <td class="u-99ceed">${formatCurrency(car.price)}</td>
                 <td><span class="status-chip ${statusClass}" id="dashboard-status-${car.id}">${statusText}</span></td>
                 <td>${actionBtn}</td>
             </tr>
@@ -87,7 +87,7 @@ async function loadAdminListings(statusFilter = 'Pending') {
     currentListingFilter = statusFilter;
 
     // Update filter buttons styling
-    document.querySelectorAll('.btn-group button, div[style*="gap:10px"] button').forEach(btn => {
+    document.querySelectorAll('.btn-group button, .listing-filters button').forEach(btn => {
         if (btn.innerText.includes('Pending') && statusFilter === 'Pending') btn.className = 'btn btn-primary btn-sm';
         else if (btn.innerText.includes('All') && statusFilter === 'All') btn.className = 'btn btn-primary btn-sm';
         else if (btn.innerText.includes('Available') && statusFilter === 'Available') btn.className = 'btn btn-primary btn-sm';
@@ -120,11 +120,11 @@ async function loadAdminListings(statusFilter = 'Pending') {
 }
 
 function renderAdminListingsGrid(listings) {
-    const grid = document.querySelector('div[style*="grid-template-columns: repeat(auto-fill"]');
+    const grid = document.querySelector('.admin-listings-grid');
     if (!grid) return;
 
     if (!listings || listings.length === 0) {
-        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:60px 20px; color:var(--text-muted); font-size:1.15rem;">✅ تم تدقيق واعتماد جميع الإعلانات بنجاح! لا توجد طلبات معلقة حالياً.</div>';
+        grid.innerHTML = '<div class="u-6b9d7f">✅ تم تدقيق واعتماد جميع الإعلانات بنجاح! لا توجد طلبات معلقة حالياً.</div>';
         return;
     }
 
@@ -140,36 +140,36 @@ function renderAdminListingsGrid(listings) {
         let actionHtml = '';
         if (isPending) {
             actionHtml = `
-                <div style="margin-top:10px;">
-                    <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openListingReview(${car.id})">🔍 فحص وتدقيق الإعلان</button>
+                <div class="u-8ced3a">
+                    <button class="btn btn-primary btn-sm u-be70d9" onclick="openListingReview(${car.id})">🔍 فحص وتدقيق الإعلان</button>
                 </div>
             `;
         } else if (isRejected) {
             actionHtml = `
-                <div style="margin-top:10px;">
-                    <div style="font-size:0.75rem; color:#ef4444; margin-bottom:6px;">⚠️ ${escapeHtml(car.rejectionReason || 'سبب الرفض: عدم مطابقة المعايير')}</div>
-                    <button class="btn btn-outline btn-sm" style="width:100%; border-color:#10b981; color:#10b981;" onclick="openListingReview(${car.id})">🔍 إعادة الفحص والتفعيل</button>
+                <div class="u-8ced3a">
+                    <div class="u-65e0ed">⚠️ ${escapeHtml(car.rejectionReason || 'سبب الرفض: عدم مطابقة المعايير')}</div>
+                    <button class="btn btn-outline btn-sm u-0a31e4" onclick="openListingReview(${car.id})">🔍 إعادة الفحص والتفعيل</button>
                 </div>
             `;
         } else {
             actionHtml = `
-                <div style="display:flex; gap:8px; margin-top:10px;">
-                    <a href="/car-details.html?id=${car.id}" class="btn btn-outline btn-sm" style="flex:1;" target="_blank">معاينة بالسوق</a>
-                    <button class="btn btn-secondary btn-sm" style="flex:1; border-color:#ef4444; color:#ef4444;" onclick="moderateListing(${car.id}, 'reject')">إيقاف</button>
+                <div class="u-f6c1ae">
+                    <a href="/car-details.html?id=${car.id}" class="btn btn-outline btn-sm u-d2dc0a" target="_blank">معاينة بالسوق</a>
+                    <button class="btn btn-secondary btn-sm u-4b1ba1" onclick="moderateListing(${car.id}, 'reject')">إيقاف</button>
                 </div>
             `;
         }
 
         return `
             <div class="car-card" id="admin-car-card-${car.id}">
-                <div class="car-image-container" style="height:155px; position:relative;">
+                <div class="car-image-container u-55cd01">
                     <img src="${imgUrl}" class="car-image" alt="${car.brand} ${car.model}">
-                    <span class="status-chip ${statusClass}" style="position:absolute; top:8px; left:8px; font-weight:800; font-size:0.68rem;">${statusLabel}</span>
+                    <span class="status-chip ${statusClass} u-f4017e">${statusLabel}</span>
                 </div>
-                <div class="car-body" style="padding:14px;">
-                    <h4 style="font-size:1.05rem; font-weight:800; margin:0;">${car.brand} ${car.model}</h4>
-                    <div style="font-size:0.76rem; color:var(--text-muted); margin:4px 0;">${car.year} • ${car.mileage.toLocaleString()} mi • ${car.fuelType}</div>
-                    <div style="font-size:1.25rem; font-weight:900; color:var(--accent-orange); margin:6px 0;">${formatCurrency(car.price)}</div>
+                <div class="car-body u-5d2ba2">
+                    <h4 class="u-1da24d">${car.brand} ${car.model}</h4>
+                    <div class="u-c8fe0a">${car.year} • ${car.mileage.toLocaleString()} mi • ${car.fuelType}</div>
+                    <div class="u-b0f94a">${formatCurrency(car.price)}</div>
                     ${actionHtml}
                 </div>
             </div>
@@ -243,8 +243,8 @@ async function openListingReview(carId, isDashboard = false) {
         <div class="review-modal" role="dialog" aria-modal="true">
             <div class="review-header">
                 <div>
-                    <h3 style="margin:0; font-size:1.15rem; font-weight:800;">🔍 مراجعة وتدقيق الإعلان #${car.id}</h3>
-                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">افحص كل البيانات والصور قبل اتخاذ القرار</div>
+                    <h3 class="u-d974e6">🔍 مراجعة وتدقيق الإعلان #${car.id}</h3>
+                    <div class="u-cd0eda">افحص كل البيانات والصور قبل اتخاذ القرار</div>
                 </div>
                 <button type="button" class="review-close" id="review-close-btn" aria-label="إغلاق">✕</button>
             </div>
@@ -256,8 +256,8 @@ async function openListingReview(carId, isDashboard = false) {
                         <div id="review-thumbs" class="review-thumbs"></div>
                     </div>
                     <div>
-                        <h2 style="margin:0; font-size:1.4rem; font-weight:900;">${escapeHtml(car.year)} ${escapeHtml(car.brand)} ${escapeHtml(car.model)}</h2>
-                        <div style="font-size:1.5rem; font-weight:900; color:var(--accent-orange); margin:6px 0 12px;">${formatCurrency(car.price)}</div>
+                        <h2 class="u-0b721c">${escapeHtml(car.year)} ${escapeHtml(car.brand)} ${escapeHtml(car.model)}</h2>
+                        <div class="u-a1b20a">${formatCurrency(car.price)}</div>
                         <div class="review-specs">
                             ${specs.map(s => `<div><strong>${escapeHtml(s[0])}:</strong> ${escapeHtml(s[1])}</div>`).join('')}
                         </div>
@@ -272,14 +272,14 @@ async function openListingReview(carId, isDashboard = false) {
 
                 <div class="review-section">
                     <h4>وصف المركبة</h4>
-                    <p style="margin:0; color:var(--text-secondary); line-height:1.7;">${car.description && car.description.trim() ? escapeHtml(car.description) : '<span style="color:var(--text-muted);">— لا يوجد وصف —</span>'}</p>
+                    <p class="u-e59cee">${car.description && car.description.trim() ? escapeHtml(car.description) : '<span class="u-24d122">— لا يوجد وصف —</span>'}</p>
                 </div>
 
                 ${features.length ? `
                     <div class="review-section">
                         <h4>المميزات</h4>
-                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            ${features.map(f => `<span class="status-chip" style="background:var(--bg-surface-elevated);">${escapeHtml(f)}</span>`).join('')}
+                        <div class="u-dc519d">
+                            ${features.map(f => `<span class="status-chip u-b58265">${escapeHtml(f)}</span>`).join('')}
                         </div>
                     </div>` : ''}
 
@@ -290,8 +290,8 @@ async function openListingReview(carId, isDashboard = false) {
                         <div><strong>البريد:</strong> ${escapeHtml(seller.email || '—')}</div>
                         <div><strong>الهاتف:</strong> ${escapeHtml(seller.phoneNumber || '—')}</div>
                         <div><strong>التوثيق:</strong> ${seller.isVerified
-                            ? '<span style="color:#34d399; font-weight:700;">✓ موثّق</span>'
-                            : '<span style="color:#f59e0b; font-weight:700;">غير موثّق</span>'}</div>
+                            ? '<span class="u-d40fda">✓ موثّق</span>'
+                            : '<span class="u-6da8cb">غير موثّق</span>'}</div>
                     </div>
                 </div>
 
@@ -376,24 +376,22 @@ function applyListingDecisionToUi(listingId, action, isDashboard) {
         }
         if (actionsEl) {
             actionsEl.innerHTML = approved
-                ? '<span style="color:#10b981; font-weight:700; font-size:0.85rem;">✓ تم الاعتماد</span>'
-                : '<span style="color:#ef4444; font-weight:700; font-size:0.85rem;">✕ تم الرفض</span>';
+                ? '<span class="u-238262">✓ تم الاعتماد</span>'
+                : '<span class="u-f07b6c">✕ تم الرفض</span>';
         }
         return;
     }
 
     const card = document.getElementById(`admin-car-card-${listingId}`);
     if (card) {
-        card.style.transition = 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
-        card.style.opacity = '0';
-        card.style.transform = 'scale(0.85) translateY(-25px)';
+        card.classList.add('is-removing');
         setTimeout(() => {
             card.remove();
             const remaining = document.querySelectorAll('[id^="admin-car-card-"]');
             if (remaining.length === 0) {
-                const grid = document.querySelector('div[style*="grid-template-columns: repeat(auto-fill"]');
+                const grid = document.querySelector('.admin-listings-grid');
                 if (grid) {
-                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:60px 20px; color:var(--text-muted); font-size:1.15rem;">✅ تم تدقيق واعتماد جميع الإعلانات بنجاح! لا توجد طلبات معلقة حالياً.</div>';
+                    grid.innerHTML = '<div class="u-6b9d7f">✅ تم تدقيق واعتماد جميع الإعلانات بنجاح! لا توجد طلبات معلقة حالياً.</div>';
                 }
             }
         }, 350);
@@ -484,7 +482,7 @@ function renderAdminUsersTable(users) {
     if (!tbody) return;
 
     if (!users || users.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px;">لا يوجد مستخدمين مسجلين.</td></tr>';
+        tbody.innerHTML = '<tr><td class="u-45e6d9" colspan="5">لا يوجد مستخدمين مسجلين.</td></tr>';
         return;
     }
 
@@ -496,21 +494,21 @@ function renderAdminUsersTable(users) {
         return `
             <tr id="admin-user-row-${u.id}">
                 <td>
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <img src="${u.profilePicture || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80'}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
+                    <div class="u-133d27">
+                        <img class="u-6b1600" src="${u.profilePicture || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80'}">
                         <div>
                             <strong>${u.fullName}</strong>
-                            <div style="font-size:0.75rem; color:var(--text-muted);">${u.email}</div>
+                            <div class="u-c00d21">${u.email}</div>
                         </div>
                     </div>
                 </td>
                 <td><span class="status-chip ${roleClass}">${u.role}</span></td>
-                <td style="font-size:0.8rem; color:var(--text-muted);">${formatDate(u.createdAt)}</td>
+                <td class="u-182425">${formatDate(u.createdAt)}</td>
                 <td><span class="status-chip ${statusClass}" id="admin-user-status-${u.id}">${statusText}</span></td>
                 <td>
-                    <div style="display:flex; gap:6px; align-items:center;">
+                    <div class="u-3a3aa9">
                         ${u.role === 'Admin'
-                            ? '<span style="font-size:0.8rem; color:#a78bfa; font-weight:700;">🛡️ محمي (حساب الإدارة)</span>'
+                            ? '<span class="u-9d6ab9">🛡️ محمي (حساب الإدارة)</span>'
                             : `<button class="btn ${u.isActive ? 'btn-outline' : 'btn-success'} btn-sm" id="admin-user-btn-${u.id}" onclick="toggleUserActive(${u.id})">${u.isActive ? 'إيقاف الحساب' : 'تنشيط الحساب'}</button>`}
                         ${u.role === 'Seller' && !u.isVerified ? `<button class="btn btn-primary btn-sm" id="admin-verify-btn-${u.id}" onclick="verifySeller(${u.id})">توثيق المعرض</button>` : ''}
                     </div>
@@ -593,7 +591,7 @@ function renderAdminTransactionsTable(txns) {
     if (!tbody) return;
 
     if (!txns || txns.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px;">لا توجد معاملات مسجلة حتى الآن.</td></tr>';
+        tbody.innerHTML = '<tr><td class="u-45e6d9" colspan="6">لا توجد معاملات مسجلة حتى الآن.</td></tr>';
         return;
     }
 
@@ -604,11 +602,11 @@ function renderAdminTransactionsTable(txns) {
 
         return `
             <tr>
-                <td>${formatDate(t.transactionDate)}<div style="font-size:0.75rem; color:var(--text-muted);">${t.paymentMethod || 'Credit Card'}</div></td>
+                <td>${formatDate(t.transactionDate)}<div class="u-c00d21">${t.paymentMethod || 'Credit Card'}</div></td>
                 <td><code>#${t.transactionCode || 'TXN-' + t.id}</code></td>
                 <td><strong>${carTitle}</strong></td>
                 <td>${buyerName}</td>
-                <td style="font-weight:700; color:var(--accent-orange);">${formatCurrency(t.amount)}</td>
+                <td class="u-99ceed">${formatCurrency(t.amount)}</td>
                 <td><span class="status-chip ${statusClass}">${t.paymentStatus}</span></td>
             </tr>
         `;
@@ -640,37 +638,36 @@ async function loadAdminReports() {
 }
 
 function renderAdminReportsList(reports) {
-    const container = document.getElementById('admin-reports-container') || document.querySelector('main > div:nth-of-type(2)');
+    const container = document.getElementById('admin-reports-container');
     if (!container) return;
 
     if (!reports || reports.length === 0) {
-        container.innerHTML = '<div style="background:var(--bg-surface-card); padding:40px; border-radius:12px; text-align:center; color:var(--text-muted); font-size:1.1rem;">✅ تم التعامل مع جميع الشكاوى والبلاغات بنجاح! المنصة آمنة 100%.</div>';
+        container.innerHTML = '<div class="u-616def">✅ تم التعامل مع جميع الشكاوى والبلاغات بنجاح! المنصة آمنة 100%.</div>';
         return;
     }
 
     container.innerHTML = reports.map(r => {
         const reporterName = r.reporter ? r.reporter.fullName : 'مستخدم موثق';
         const isUrgent = r.priority === 'Urgent';
-        const borderStyle = isUrgent ? 'border:1px solid rgba(239,68,68,0.4);' : 'border:1px solid var(--border-color);';
         const badgeColor = isUrgent ? 'status-rejected' : 'status-pending';
 
         return `
-            <div id="admin-report-card-${r.id}" style="background:var(--bg-surface-card); ${borderStyle} border-radius:var(--radius-md); padding:24px; margin-bottom:16px;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div id="admin-report-card-${r.id}" class="report-card ${isUrgent ? 'is-urgent' : ''}">
+                <div class="u-bcc9bf">
                     <div>
-                        <span class="status-chip ${badgeColor}" style="font-size:0.7rem; padding:1px 6px;">${r.priority || 'STANDARD'}</span>
-                        <h4 style="font-weight:800; font-size:1.05rem; margin-top:4px;">${r.targetType}: ${r.targetTitle}</h4>
+                        <span class="status-chip ${badgeColor} u-a723c2">${r.priority || 'STANDARD'}</span>
+                        <h4 class="u-eaadbd">${r.targetType}: ${r.targetTitle}</h4>
                     </div>
-                    <div style="text-align:left; font-size:0.78rem; color:var(--text-muted);">
+                    <div class="u-3982b0">
                         ${formatDate(r.createdAt)} • بواسطة ${reporterName}
                     </div>
                 </div>
 
-                <div style="margin:14px 0; background:rgba(0,0,0,0.25); padding:12px; border-radius:var(--radius-sm); font-size:0.85rem; color:var(--text-secondary);">
+                <div class="u-834621">
                     <strong>سبب البلاغ:</strong> ${r.reason}
                 </div>
 
-                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <div class="u-77c35f">
                     <button class="btn btn-outline btn-sm" onclick="actionReport(${r.id}, 'dismiss')">تجاهل البلاغ</button>
                     ${r.targetType === 'Listing' ? `<button class="btn btn-danger btn-sm" onclick="actionReport(${r.id}, 'removelisting')">حذف الإعلان المخالف</button>` : ''}
                     ${r.targetType === 'User' ? `<button class="btn btn-danger btn-sm" onclick="actionReport(${r.id}, 'suspenduser')">إيقاف المستخدم</button>` : ''}
@@ -685,16 +682,14 @@ async function actionReport(reportId, action) {
     // 1. Instant smooth animation & removal from screen
     const card = document.getElementById(`admin-report-card-${reportId}`);
     if (card) {
-        card.style.transition = 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
-        card.style.opacity = '0';
-        card.style.transform = 'scale(0.9) translateY(-25px)';
+        card.classList.add('is-removing');
         setTimeout(() => {
             card.remove();
             const remaining = document.querySelectorAll('[id^="admin-report-card-"]');
             if (remaining.length === 0) {
-                const container = document.querySelector('main > div:nth-of-type(2)');
+                const container = document.getElementById('admin-reports-container');
                 if (container) {
-                    container.innerHTML = '<div style="background:var(--bg-surface-card); padding:40px; border-radius:12px; text-align:center; color:var(--text-muted); font-size:1.1rem;">✅ تم التعامل مع جميع الشكاوى والبلاغات بنجاح! المنصة آمنة 100%.</div>';
+                    container.innerHTML = '<div class="u-616def">✅ تم التعامل مع جميع الشكاوى والبلاغات بنجاح! المنصة آمنة 100%.</div>';
                 }
             }
         }, 350);

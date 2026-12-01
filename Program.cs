@@ -15,6 +15,8 @@ builder.Services.AddDbContext<KarajakDbContext>(options =>
 
 // 2. Application -> Infrastructure Dependency Injection
 builder.Services.AddHttpClient<IAiService, GeminiAiService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IAiQueryService, AiQueryService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICarService, CarService>();

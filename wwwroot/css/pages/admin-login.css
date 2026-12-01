@@ -1,0 +1,53 @@
+.admin-auth-container {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+.admin-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 440px;
+    padding: 36px 32px;
+    text-align: center;
+    color: #0f172a;
+}
+[data-theme="dark"] .admin-card {
+    background: #111827;
+    border: 1px solid #374151;
+    color: #f8fafc;
+}
+.form-control {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 0.9rem;
+    color: #0f172a;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+[data-theme="dark"] .form-control {
+    background: #1f2937;
+    border-color: #374151;
+    color: #f8fafc;
+}
+.form-control:focus {
+    border-color: #7c3aed;
+}
+.error-box {
+    display: none;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid #ef4444;
+    color: #ef4444;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    text-align: right;
+}

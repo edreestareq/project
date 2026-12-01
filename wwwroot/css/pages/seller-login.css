@@ -1,0 +1,79 @@
+.seller-auth-container {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+.login-card-seller {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 440px;
+    padding: 36px 32px;
+    text-align: center;
+    color: #0f172a;
+}
+[data-theme="dark"] .login-card-seller {
+    background: #111827;
+    border: 1px solid #374151;
+    color: #f8fafc;
+}
+.role-badge-seller {
+    display: inline-block;
+    background: #f97316;
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 18px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+}
+.form-input-field {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 0.9rem;
+    color: #0f172a;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+[data-theme="dark"] .form-input-field {
+    background: #1f2937;
+    border-color: #374151;
+    color: #f8fafc;
+}
+.form-input-field:focus {
+    border-color: #f97316;
+}
+.submit-btn-seller {
+    width: 100%;
+    background: #ea580c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 10px;
+}
+.submit-btn-seller:hover {
+    background: #c2410c;
+}
+.error-box {
+    display: none;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid #ef4444;
+    color: #ef4444;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    text-align: right;
+}

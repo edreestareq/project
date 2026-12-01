@@ -29,13 +29,13 @@ function renderMarketplaceUserBar() {
         }
 
         userBar.innerHTML = `
-            <a href="${dashLink}" class="btn btn-outline btn-sm" style="font-weight:700;">📊 ${dashLabel}</a>
-            <span style="font-size:0.85rem; color:var(--text-secondary); font-weight:600;">${user.fullName}</span>
-            <button class="btn btn-danger btn-sm" onclick="logoutUser()" style="padding:4px 10px; font-size:0.8rem;">خروج ⎋</button>
+            <a href="${dashLink}" class="btn btn-outline btn-sm u-47e5cc">📊 ${dashLabel}</a>
+            <span class="u-944da8">${user.fullName}</span>
+            <button class="btn btn-danger btn-sm u-73dc0b" onclick="logoutUser()">خروج ⎋</button>
         `;
     } else {
         userBar.innerHTML = `
-            <a href="/auth-portal.html" class="btn btn-primary btn-sm" style="font-weight:700;">تسجيل الدخول / حساب جديد</a>
+            <a href="/auth-portal.html" class="btn btn-primary btn-sm u-47e5cc">تسجيل الدخول / حساب جديد</a>
         `;
     }
 }
@@ -45,17 +45,17 @@ async function loadAiRecommendations() {
     try {
         const res = await apiCall('/ai/recommendations');
         if (!res || !res.ok) {
-            if (section) section.style.display = 'none';
+            if (section) section.classList.add('is-hidden');
             return;
         }
 
         const items = await res.json();
         const container = document.getElementById('ai-recommendations-row');
         if (!container || !items || items.length === 0) {
-            if (section) section.style.display = 'none';
+            if (section) section.classList.add('is-hidden');
             return;
         }
-        if (section) section.style.display = 'block';
+        if (section) section.classList.remove('is-hidden');
 
         container.innerHTML = items.map(item => {
             const img = (item.car.images && item.car.images.length > 0) ? item.car.images[0].imageUrl : 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=400&q=80';
@@ -75,7 +75,7 @@ async function loadAiRecommendations() {
             `;
         }).join('');
     } catch (e) {
-        if (section) section.style.display = 'none';
+        if (section) section.classList.add('is-hidden');
     }
 }
 
@@ -95,7 +95,7 @@ async function fetchMarketplaceCars() {
 
     const grid = document.getElementById('cars-grid-container');
     if (grid) {
-        grid.innerHTML = "<div style='grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);'>جاري تحميل سيارات السوق...</div>";
+        grid.innerHTML = "<div class='grid-loading'>جاري تحميل سيارات السوق...</div>";
     }
 
     try {
@@ -121,10 +121,10 @@ function renderMarketplaceGrid(cars) {
 
     if (!cars || cars.length === 0) {
         grid.innerHTML = `
-            <div style="grid-column: 1/-1; text-align:center; padding:60px 20px; background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-md); color:var(--text-muted); font-size:1.05rem;">
-                <div style="font-size:2.5rem; margin-bottom:12px;">🚗</div>
-                <h3 style="font-weight:800; margin-bottom:8px; color:var(--text-primary);">سوق السيارات خالٍ حالياً</h3>
-                <p style="font-size:0.88rem; margin-bottom:18px;">لا توجد سيارات معروضة بعد في السوق. يمكنك تسجيل الدخول كتاجر لإضافة أول سيارة للبيع!</p>
+            <div class="u-167b99">
+                <div class="u-1790b3">🚗</div>
+                <h3 class="u-4fd30f">سوق السيارات خالٍ حالياً</h3>
+                <p class="u-184570">لا توجد سيارات معروضة بعد في السوق. يمكنك تسجيل الدخول كتاجر لإضافة أول سيارة للبيع!</p>
                 <a href="/seller-login.html" class="btn btn-primary btn-sm">تسجيل الدخول كتاجر لإضافة سيارة →</a>
             </div>
         `;
@@ -197,7 +197,7 @@ async function triggerAiSearch() {
 
     const banner = document.getElementById('ai-search-commentary');
     if (banner) {
-        banner.style.display = 'block';
+        banner.classList.remove('is-hidden');
         banner.innerHTML = `✨ <strong>تحليل الذكاء الاصطناعي (Gemini):</strong> "${query}"...`;
     }
 
@@ -219,12 +219,12 @@ async function triggerAiSearch() {
                     <div class="car-card">
                         <div class="car-image-container">
                             <img src="${img}" class="car-image">
-                            <span class="match-badge" style="top:10px; left:10px;">${r.matchPercentage}% AI MATCH</span>
+                            <span class="match-badge u-81a903">${r.matchPercentage}% AI MATCH</span>
                         </div>
                         <div class="car-body">
                             <h3 class="car-title">${r.car.brand} ${r.car.model}</h3>
                             <div class="car-subtitle">${r.car.year} • ${r.car.fuelType}</div>
-                            <div style="font-size:0.78rem; color:#93c5fd; margin:6px 0; background:rgba(30,58,138,0.3); padding:6px 10px; border-radius:4px;">
+                            <div class="u-e742d8">
                                 💡 ${r.matchReason}
                             </div>
                             <div class="car-footer">
@@ -250,7 +250,7 @@ async function loadCarDetails(carId) {
     try {
         const res = await apiCall(`/cars/${carId}`);
         if (!res || !res.ok) {
-            if (state) state.innerHTML = '<div style="font-size:2.5rem; margin-bottom:10px;">🚫</div>هذه المركبة غير متاحة أو تم حذفها.<br><br><a href="/marketplace.html" class="btn btn-primary btn-sm">العودة إلى السوق</a>';
+            if (state) state.innerHTML = '<div class="u-ba9b83">🚫</div>هذه المركبة غير متاحة أو تم حذفها.<br><br><a href="/marketplace.html" class="btn btn-primary btn-sm">العودة إلى السوق</a>';
             return;
         }
 
@@ -284,7 +284,7 @@ async function loadCarDetails(carId) {
 
         // Description
         if (car.description) {
-            document.getElementById('description-box').style.display = 'block';
+            document.getElementById('description-box').classList.remove('is-hidden');
             document.getElementById('car-description').innerText = car.description;
         }
 
@@ -304,9 +304,9 @@ async function loadCarDetails(carId) {
         // Features
         const features = (car.keyFeatures || '').split(',').map(f => f.trim()).filter(Boolean);
         if (features.length) {
-            document.getElementById('features-box').style.display = 'block';
+            document.getElementById('features-box').classList.remove('is-hidden');
             document.getElementById('features-container').innerHTML = features
-                .map(f => `<span class="status-chip" style="background:var(--bg-surface-elevated);">${escapeHtml(f)}</span>`).join('');
+                .map(f => `<span class="status-chip u-b58265">${escapeHtml(f)}</span>`).join('');
         }
 
         // Seller card
@@ -320,7 +320,8 @@ async function loadCarDetails(carId) {
         // Status line
         const statusLine = document.getElementById('car-status-line');
         const available = car.status === 'Available';
-        statusLine.style.color = available ? '#34d399' : '#f59e0b';
+        statusLine.classList.toggle('text-available', available);
+        statusLine.classList.toggle('text-limited', !available);
         statusLine.innerText = available ? '● متاحة للحجز' : (car.status === 'Pending' ? '● بانتظار مراجعة الإدارة' : `● ${car.status}`);
 
         // Actions depend on who is looking
@@ -330,28 +331,28 @@ async function loadCarDetails(carId) {
         booking.innerHTML = '';
 
         if (isOwner) {
-            booking.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.85rem;">هذه سيارتك. تُدار من <a href="/seller-listings.html" style="color:var(--accent-orange);">سياراتي المعروضة</a>.</div>';
+            booking.innerHTML = '<div class="u-a8589f">هذه سيارتك. تُدار من <a class="u-a8a7ef" href="/seller-listings.html">سياراتي المعروضة</a>.</div>';
         } else if (!user) {
             sellerActions.innerHTML = '<a href="/auth-portal.html" class="btn btn-secondary btn-sm">سجّل الدخول للمراسلة</a>';
             booking.innerHTML = '<a href="/auth-portal.html" class="btn btn-primary btn-lg">سجّل الدخول للحجز</a>';
         } else if (role === 'admin') {
-            booking.innerHTML = '<div style="text-align:center; color:#a78bfa; font-size:0.85rem; font-weight:700;">🛡️ وضع المعاينة الإدارية (الحجز والمراسلة للمشترين والبائعين فقط)</div>';
+            booking.innerHTML = '<div class="u-4a4110">🛡️ وضع المعاينة الإدارية (الحجز والمراسلة للمشترين والبائعين فقط)</div>';
         } else {
             if (seller) {
                 sellerActions.innerHTML = `
                     <a href="/messages.html?to=${seller.id}&carId=${car.id}" class="btn btn-secondary btn-sm">💬 مراسلة البائع</a>
-                    <button type="button" class="btn btn-outline btn-sm" style="border-color:#ef4444; color:#ef4444;" onclick="reportTarget('Listing', ${car.id})">🚨 إبلاغ</button>
+                    <button type="button" class="btn btn-outline btn-sm u-35a2e8" onclick="reportTarget('Listing', ${car.id})">🚨 إبلاغ</button>
                 `;
             }
             if (role === 'buyer' && available) {
                 booking.innerHTML = `<a href="/checkout.html?carId=${car.id}" class="btn btn-primary btn-lg" id="book-now-btn">احجز الآن</a>`;
             } else if (role !== 'buyer') {
-                booking.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.85rem;">الحجز متاح لحسابات المشترين فقط.</div>';
+                booking.innerHTML = '<div class="u-a8589f">الحجز متاح لحسابات المشترين فقط.</div>';
             }
         }
 
-        if (state) state.style.display = 'none';
-        if (content) content.style.display = '';
+        if (state) state.classList.add('is-hidden');
+        if (content) content.classList.remove('is-hidden');
 
     } catch (err) {
         console.error('[loadCarDetails]', err);

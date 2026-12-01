@@ -4,64 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>المحادثات | KARAJAK AI</title>
-    <link rel="stylesheet" href="/css/karajak.css?v=202611215">
-    <style>
-        .chat-shell {
-            max-width: 960px;
-            margin: 0 auto;
-        }
-        .chat-list-card {
-            background: var(--bg-surface-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            overflow: hidden;
-        }
-        .chat-list-header {
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-        .chat-list-item {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border-color);
-            cursor: pointer;
-            transition: var(--transition);
-        }
-        .chat-list-item:last-child {
-            border-bottom: none;
-        }
-        .chat-list-item:hover {
-            background: rgba(249, 115, 22, 0.08);
-        }
-        .chat-thread-card {
-            background: var(--bg-surface-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            display: flex;
-            flex-direction: column;
-            height: calc(100vh - 160px);
-            min-height: 500px;
-            overflow: hidden;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/karajak.css?v=202612011">
+    <link rel="stylesheet" href="/css/pages/messages.css?v=202612011">
+    <link rel="stylesheet" href="/css/utilities.css?v=202612011">
 </head>
 <body>
-    <main class="main-content" style="padding-top:20px;">
+    <main class="main-content u-297837">
         <div class="chat-shell">
             <!-- Top Page Header -->
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border-color); flex-wrap:wrap; gap:10px;">
+            <div class="u-65adac">
                 <div>
-                    <h2 style="font-size:1.7rem; font-weight:800; margin:0;">المحادثات المباشرة</h2>
-                    <p style="color:var(--text-secondary); font-size:0.85rem; margin:4px 0 0;">تواصل مباشر وآمن بين المشتري والمعرض بخصوص المركبات والعروض.</p>
+                    <h2 class="u-4659df">المحادثات المباشرة</h2>
+                    <p class="u-7ac654">تواصل مباشر وآمن بين المشتري والمعرض بخصوص المركبات والعروض.</p>
                 </div>
-                <div style="display:flex; gap:10px; align-items:center;">
+                <div class="u-f6779d">
                     <a id="chat-back-dashboard" href="/buyer-dashboard.html" class="btn btn-outline btn-sm">← لوحة التحكم</a>
                     <a href="/marketplace.html" class="btn btn-primary btn-sm">🚗 سوق السيارات</a>
                 </div>
@@ -70,8 +26,8 @@
             <!-- VIEW 1: Conversations List (لائحة الأشخاص) -->
             <div id="conversations-view" class="chat-list-card">
                 <div class="chat-list-header">
-                    <h3 style="margin:0; font-size:1.1rem; font-weight:800;">قائمة المحادثات</h3>
-                    <input type="text" id="chat-search-input" class="form-control" style="max-width:300px;" placeholder="ابحث بالاسم أو السيارة..." oninput="filterConversations()">
+                    <h3 class="u-47b111">قائمة المحادثات</h3>
+                    <input type="text" id="chat-search-input" class="form-control u-9dd291" placeholder="ابحث بالاسم أو السيارة..." oninput="filterConversations()">
                 </div>
                 <div id="conversations-list-pane">
                     <div class="chat-empty-list">جاري تحميل المحادثات...</div>
@@ -79,35 +35,35 @@
             </div>
 
             <!-- VIEW 2: Inside Active Conversation (داخل المحادثة) -->
-            <div id="thread-view" class="chat-thread-card" style="display:none;">
+            <div id="thread-view" class="chat-thread-card is-hidden">
                 <!-- Back + Other User Header -->
-                <div class="chat-user-header" style="justify-content:space-between; flex-wrap:wrap;">
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="backToConversationsList()" style="font-weight:700;">→ قائمة المحادثات</button>
+                <div class="chat-user-header u-666fd4">
+                    <div class="u-958509">
+                        <button type="button" class="btn btn-outline btn-sm u-47e5cc" onclick="backToConversationsList()">→ قائمة المحادثات</button>
                         <img id="thread-user-avatar" src="" class="user-avatar" alt="">
                         <div>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <strong id="thread-user-name" style="font-size:1rem;">--</strong>
-                                <span id="thread-user-role" class="status-chip status-active" style="font-size:0.68rem; padding:2px 8px;">--</span>
+                            <div class="u-598951">
+                                <strong class="u-833869" id="thread-user-name">--</strong>
+                                <span id="thread-user-role" class="status-chip status-active u-24afb5">--</span>
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-outline btn-sm" style="border-color:#ef4444; color:#ef4444;" onclick="reportActiveUser()">🚨 إبلاغ عن المستخدم</button>
+                    <button type="button" class="btn btn-outline btn-sm u-35a2e8" onclick="reportActiveUser()">🚨 إبلاغ عن المستخدم</button>
                 </div>
 
                 <!-- Car Context Header (shown when tied to a car) -->
-                <div id="thread-car-header" class="chat-car-header" style="display:none; justify-content:space-between; flex-wrap:wrap;">
-                    <div style="display:flex; align-items:center; gap:12px;">
+                <div id="thread-car-header" class="chat-car-header u-6711eb is-hidden">
+                    <div class="u-958509">
                         <img id="thread-car-img" src="" class="chat-car-thumb" alt="">
                         <div>
-                            <div id="thread-car-title" style="font-weight:800;">--</div>
-                            <div id="thread-car-meta" style="font-size:0.78rem; color:var(--text-muted);">--</div>
+                            <div class="u-7009d8" id="thread-car-title">--</div>
+                            <div class="u-6df5b8" id="thread-car-meta">--</div>
                         </div>
                     </div>
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <div id="thread-car-price" style="font-size:1.15rem; font-weight:900; color:var(--accent-orange);">--</div>
+                    <div class="u-958509">
+                        <div class="u-f52e2f" id="thread-car-price">--</div>
                         <a id="thread-car-link" href="#" class="btn btn-outline btn-sm">عرض السيارة</a>
-                        <a id="thread-car-book" href="#" class="btn btn-primary btn-sm" style="display:none;">احجز الآن</a>
+                        <a id="thread-car-book" href="#" class="btn btn-primary btn-sm is-hidden">احجز الآن</a>
                     </div>
                 </div>
 
@@ -123,7 +79,7 @@
         </div>
     </main>
 
-    <script src="/js/auth.js?v=202611215"></script>
+    <script src="/js/auth.js?v=202612011"></script>
     <script src="/js/messages.js?v=202611206"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {

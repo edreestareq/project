@@ -257,4 +257,11 @@ namespace AspnetStarterApp.Application.DTOs
         public string Reason { get; set; } = string.Empty;
         public string Priority { get; set; } = "Standard";
     }
+
+    public class GoogleLoginDto
+    {
+        [Required]
+        public string IdToken { get; set; } = string.Empty;
+        public string Role { get; set; } = "Buyer";
+    }
 }

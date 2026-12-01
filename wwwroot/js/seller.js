@@ -50,7 +50,7 @@ function renderSellerDashboardInquiries(bookings) {
     if (!tbody) return;
 
     if (!bookings || bookings.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">لا توجد استفسارات أو طلبات حجز حالياً.</td></tr>';
+        tbody.innerHTML = '<tr><td class="u-929123" colspan="5">لا توجد استفسارات أو طلبات حجز حالياً.</td></tr>';
         return;
     }
 
@@ -63,9 +63,9 @@ function renderSellerDashboardInquiries(bookings) {
         return `
             <tr>
                 <td><strong>${buyerName}</strong></td>
-                <td style="color:var(--accent-orange); font-weight:600;">${carTitle}</td>
-                <td style="color:var(--text-secondary); max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${note}</td>
-                <td style="font-size:0.8rem; color:var(--text-muted);">${formatDate(b.bookingDate)}</td>
+                <td class="u-909e5c">${carTitle}</td>
+                <td class="u-661d98">${note}</td>
+                <td class="u-182425">${formatDate(b.bookingDate)}</td>
                 <td><span class="status-chip ${statusClass}">${b.bookingStatus}</span></td>
             </tr>
         `;
@@ -105,7 +105,7 @@ function renderSellerListingsTable(cars) {
     if (!tbody) return;
 
     if (!cars || cars.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:var(--text-muted);">لم تقم بإضافة سيارات بعد. اضغط على "+ أضف سيارة جديدة" للبدء.</td></tr>';
+        tbody.innerHTML = '<tr><td class="u-7b37ce" colspan="5">لم تقم بإضافة سيارات بعد. اضغط على "+ أضف سيارة جديدة" للبدء.</td></tr>';
         return;
     }
 
@@ -118,15 +118,15 @@ function renderSellerListingsTable(cars) {
 
         return `
             <tr id="seller-car-row-${car.id}">
-                <td><img src="${img}" style="width:75px; height:50px; border-radius:6px; object-fit:cover;"></td>
+                <td><img class="u-96eef3" src="${img}"></td>
                 <td>
                     <strong>${car.year} ${car.brand} ${car.model}</strong>
-                    <div style="font-size:0.75rem; color:var(--text-muted);">${car.mileage.toLocaleString()} mi • ${car.fuelType} • ${car.transmission}</div>
+                    <div class="u-c00d21">${car.mileage.toLocaleString()} mi • ${car.fuelType} • ${car.transmission}</div>
                 </td>
-                <td style="font-weight:700; color:var(--accent-orange); font-size:1.05rem;">${formatCurrency(car.price)}</td>
+                <td class="u-73d410">${formatCurrency(car.price)}</td>
                 <td><span class="status-chip ${statusClass}">${statusText}</span></td>
                 <td>
-                    <div style="display:flex; gap:6px;">
+                    <div class="u-b29cf5">
                         <a href="/car-details.html?id=${car.id}" class="btn btn-outline btn-sm" target="_blank">معاينة</a>
                         <button class="btn btn-danger btn-sm" onclick="deleteListing(${car.id})">حذف</button>
                     </div>
@@ -143,9 +143,7 @@ async function deleteListing(carId) {
     // 1. Instant smooth animation & removal from table
     const row = document.getElementById(`seller-car-row-${carId}`);
     if (row) {
-        row.style.transition = 'all 0.35s ease';
-        row.style.opacity = '0';
-        row.style.transform = 'translateX(40px)';
+        row.classList.add('is-removing-row');
         setTimeout(() => row.remove(), 350);
     }
 
@@ -186,10 +184,10 @@ function initAddListing() {
         selectedFiles.forEach((file, idx) => {
             const url = URL.createObjectURL(file);
             const wrap = document.createElement('div');
-            wrap.style.cssText = 'position:relative; width:110px; height:80px; border-radius:8px; overflow:hidden; border:1px solid var(--border-color);';
+            wrap.classList.add('upload-thumb');
             wrap.innerHTML = `
-                <img src="${url}" style="width:100%; height:100%; object-fit:cover;">
-                <button type="button" style="position:absolute; top:4px; left:4px; background:rgba(239,68,68,0.9); color:#fff; border:none; border-radius:50%; width:22px; height:22px; cursor:pointer; font-size:12px; line-height:1;">✕</button>
+                <img class="u-20cd28" src="${url}">
+                <button class="u-a9d20e" type="button">✕</button>
             `;
             wrap.querySelector('button').onclick = () => {
                 selectedFiles.splice(idx, 1);
@@ -326,11 +324,11 @@ async function loadSellerRequests() {
 }
 
 function renderSellerRequestsList(requests) {
-    const container = document.querySelector('div[style*="grid-template-columns: 2fr 1fr"] > div:first-child');
+    const container = document.querySelector('.requests-layout > div:first-child');
     if (!container) return;
 
     if (!requests || requests.length === 0) {
-        container.innerHTML = '<div style="background:var(--bg-surface-card); padding:40px; border-radius:12px; text-align:center; color:var(--text-muted); font-size:1.1rem;">✅ تم الرد والموافقة على جميع طلبات الحجز! لا توجد طلبات معلقة حالياً.</div>';
+        container.innerHTML = '<div class="u-616def">✅ تم الرد والموافقة على جميع طلبات الحجز! لا توجد طلبات معلقة حالياً.</div>';
         return;
     }
 
@@ -341,35 +339,35 @@ function renderSellerRequestsList(requests) {
         const amount = b.offerAmount || (b.car ? b.car.price : 0);
 
         return `
-            <div id="seller-booking-card-${b.id}" style="background:var(--bg-surface-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:24px; margin-bottom:16px;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                    <div style="display:flex; gap:14px; align-items:center;">
-                        <img src="${buyerImg}" style="width:52px; height:52px; border-radius:50%; object-fit:cover;">
+            <div class="u-7543ac" id="seller-booking-card-${b.id}">
+                <div class="u-bcc9bf">
+                    <div class="u-7ffbac">
+                        <img class="u-c71fae" src="${buyerImg}">
                         <div>
-                            <h4 style="font-weight:800; font-size:1.05rem; margin:0;">${buyerName}</h4>
-                            <span class="status-chip status-active" style="padding:1px 8px; font-size:0.7rem; margin-top:2px;">هوية موثقة</span>
+                            <h4 class="u-30e2f0">${buyerName}</h4>
+                            <span class="status-chip status-active u-ba2091">هوية موثقة</span>
                         </div>
                     </div>
-                    <div style="text-align:left;">
-                        <div style="font-size:1.4rem; font-weight:900; color:var(--accent-orange);">${formatCurrency(amount)}</div>
-                        <div style="font-size:0.75rem; color:var(--text-muted);">${formatDate(b.bookingDate)}</div>
+                    <div class="u-6599cf">
+                        <div class="u-87e106">${formatCurrency(amount)}</div>
+                        <div class="u-c00d21">${formatDate(b.bookingDate)}</div>
                     </div>
                 </div>
 
-                <div style="margin:16px 0;">
-                    <strong style="color:var(--text-primary); font-size:1.05rem;">${carTitle}</strong>
-                    <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:6px; background:rgba(0,0,0,0.25); padding:12px; border-radius:var(--radius-sm); line-height:1.5;">
+                <div class="u-47100c">
+                    <strong class="u-973765">${carTitle}</strong>
+                    <p class="u-e995cb">
                         "${b.notes || 'أنا مهتم جداً بهذه السيارة ومستعد لدفع العربون وتحديد موعد الاستلام والفحص فور تأكيد موافقتكم.'}"
                     </p>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div style="font-size:0.8rem; color:var(--text-muted);">
+                <div class="u-3607c3">
+                    <div class="u-182425">
                         📅 موعد الاستلام المقترح: ${formatDate(b.scheduledHandoverDate || b.bookingDate)} • 🕒 ${b.scheduledTimeSlot || '09:00 AM'}
                     </div>
-                    <div style="display:flex; gap:10px;">
-                        <button class="btn btn-secondary btn-sm" style="background:#ef4444; color:white; border:none;" onclick="updateBookingStatus(${b.id}, 'Declined')">رفض ✕</button>
-                        <button class="btn btn-primary btn-sm" style="background:#10b981; border:none;" onclick="updateBookingStatus(${b.id}, 'Approved')">موافق على الحجز ✓</button>
+                    <div class="u-2be0d8">
+                        <button class="btn btn-secondary btn-sm u-8dab2c" onclick="updateBookingStatus(${b.id}, 'Declined')">رفض ✕</button>
+                        <button class="btn btn-primary btn-sm u-46eb90" onclick="updateBookingStatus(${b.id}, 'Approved')">موافق على الحجز ✓</button>
                     </div>
                 </div>
             </div>
@@ -382,16 +380,14 @@ async function updateBookingStatus(bookingId, status) {
     // 1. Instant smooth animation & removal from screen
     const card = document.getElementById(`seller-booking-card-${bookingId}`);
     if (card) {
-        card.style.transition = 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
-        card.style.opacity = '0';
-        card.style.transform = 'scale(0.85) translateY(-25px)';
+        card.classList.add('is-removing');
         setTimeout(() => {
             card.remove();
             const remaining = document.querySelectorAll('[id^="seller-booking-card-"]');
             if (remaining.length === 0) {
-                const container = document.querySelector('div[style*="grid-template-columns: 2fr 1fr"] > div:first-child');
+                const container = document.querySelector('.requests-layout > div:first-child');
                 if (container) {
-                    container.innerHTML = '<div style="background:var(--bg-surface-card); padding:40px; border-radius:12px; text-align:center; color:var(--text-muted); font-size:1.1rem;">✅ تم الرد والموافقة على جميع طلبات الحجز! لا توجد طلبات معلقة حالياً.</div>';
+                    container.innerHTML = '<div class="u-616def">✅ تم الرد والموافقة على جميع طلبات الحجز! لا توجد طلبات معلقة حالياً.</div>';
                 }
             }
         }, 350);
@@ -452,7 +448,7 @@ async function loadSellerAnalytics() {
         const tbody = document.querySelector('.data-table tbody');
         if (tbody) {
             if (completed.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">لا توجد مبيعات مكتملة بعد. ستظهر الصفقات المكتملة هنا فور إتمام الدفع.</td></tr>';
+                tbody.innerHTML = '<tr><td class="u-7d9514" colspan="5">لا توجد مبيعات مكتملة بعد. ستظهر الصفقات المكتملة هنا فور إتمام الدفع.</td></tr>';
             } else {
                 tbody.innerHTML = completed.map(b => {
                     const carTitle = b.car ? `${b.car.year} ${b.car.brand} ${b.car.model}` : 'مركبة';
@@ -463,7 +459,7 @@ async function loadSellerAnalytics() {
                             <td>${dateStr}</td>
                             <td><strong>${carTitle}</strong></td>
                             <td>${buyerName}</td>
-                            <td style="font-weight:700; color:var(--accent-orange);">${formatCurrency(b.offerAmount || 0)}</td>
+                            <td class="u-99ceed">${formatCurrency(b.offerAmount || 0)}</td>
                             <td><span class="status-chip status-active">مكتمل</span></td>
                         </tr>
                     `;

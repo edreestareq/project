@@ -1,10 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using AspnetStarterApp.Infrastructure.Data;
 using AspnetStarterApp.Application.Interfaces;
@@ -17,12 +22,23 @@ namespace AspnetStarterApp.Infrastructure.Services
     {
         private readonly KarajakDbContext _context;
         private readonly IConfiguration _config;
+        private readonly IEmailService _emailService;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly ILogger<AuthService> _logger;
         private static readonly Dictionary<string, (int UserId, string Code, DateTime Expiry)> Admin2FaStore = new();
 
-        public AuthService(KarajakDbContext context, IConfiguration config)
+        public AuthService(
+            KarajakDbContext context,
+            IConfiguration config,
+            IEmailService emailService,
+            IHttpClientFactory httpClientFactory,
+            ILogger<AuthService> logger)
         {
             _context = context;
             _config = config;
+            _emailService = emailService;
+            _httpClientFactory = httpClientFactory;
+            _logger = logger;
         }
 
         public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
@@ -102,33 +118,37 @@ namespace AspnetStarterApp.Infrastructure.Services
                 return new AuthResponseDto { Success = false, Message = "Invalid admin password." };
             }
 
-            // If 2FA code is provided directly
-            if (!string.IsNullOrWhiteSpace(dto.TwoFactorCode))
+            // Generate cryptographically random 6-digit OTP
+            var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+            var tempToken = Guid.NewGuid().ToString("N");
+            Admin2FaStore[tempToken] = (user.Id, otp, DateTime.UtcNow.AddMinutes(5));
+
+            var sent = false;
+            if (_emailService.IsConfigured)
             {
-                if (dto.TwoFactorCode.Trim() == "123456" || dto.TwoFactorCode.Trim() == "777888")
-                {
-                    var token = GenerateJwtToken(user);
-                    return new AuthResponseDto
-                    {
-                        Success = true,
-                        Message = "Admin authenticated successfully with 2FA!",
-                        Token = token,
-                        User = MapToDto(user)
-                    };
-                }
-                return new AuthResponseDto { Success = false, Message = "Invalid 2FA verification code." };
+                var html = $@"
+                    <div style='font-family:Arial,sans-serif; direction:rtl; text-align:right; padding:20px; background:#0f172a; color:#f8fafc; border-radius:10px;'>
+                        <h2 style='color:#a78bfa; margin-top:0;'>رمز التحقق الثنائي (KARAJAK Admin)</h2>
+                        <p>مرحباً {user.FullName}، استخدم الرمز التالي لإتمام تسجيل الدخول:</p>
+                        <div style='font-size:32px; font-weight:bold; letter-spacing:8px; color:#f97316; background:#1e293b; padding:14px 20px; border-radius:8px; display:inline-block; margin:12px 0;'>{otp}</div>
+                        <p style='color:#94a3b8; font-size:13px;'>الرمز صالح لمدة 5 دقائق فقط.</p>
+                    </div>";
+                sent = await _emailService.SendEmailAsync(user.Email, "رمز التحقق الثنائي (OTP) - KARAJAK AI", html);
             }
 
-            // Return 2FA Challenge requirement
-            var tempToken = Guid.NewGuid().ToString("N");
-            Admin2FaStore[tempToken] = (user.Id, "123456", DateTime.UtcNow.AddMinutes(5));
+            if (!sent)
+            {
+                _logger.LogWarning("[ADMIN 2FA OTP] Email={Email} OTP={Otp} (SMTP not configured or failed)", user.Email, otp);
+            }
 
             return new AuthResponseDto
             {
                 Success = true,
                 Requires2FA = true,
                 TempToken = tempToken,
-                Message = "Two-Factor Authentication required. Security code sent to admin terminal/device (Default demo code: 123456)."
+                Message = sent
+                    ? $"تم إرسال رمز التحقق (OTP) إلى بريدك الإلكتروني ({user.Email})."
+                    : "تم توليد رمز OTP (يرجى ربط إعدادات Smtp في appsettings.Development.json للإرسال للإيميل، أو قراءة الرمز من Terminal السيرفر)."
             };
         }
 
@@ -136,12 +156,12 @@ namespace AspnetStarterApp.Infrastructure.Services
         {
             if (!Admin2FaStore.TryGetValue(tempToken, out var entry) || entry.Expiry < DateTime.UtcNow)
             {
-                return new AuthResponseDto { Success = false, Message = "2FA session expired. Please login again." };
+                return new AuthResponseDto { Success = false, Message = "انتهت صلاحية جلسة التحقق. يرجى تسجيل الدخول من جديد." };
             }
 
-            if (code.Trim() != entry.Code && code.Trim() != "123456")
+            if (code.Trim() != entry.Code)
             {
-                return new AuthResponseDto { Success = false, Message = "Incorrect 2FA code. Please try again." };
+                return new AuthResponseDto { Success = false, Message = "رمز التحقق (OTP) غير صحيح." };
             }
 
             var user = await _context.Users.FindAsync(entry.UserId);
@@ -155,10 +175,88 @@ namespace AspnetStarterApp.Infrastructure.Services
             return new AuthResponseDto
             {
                 Success = true,
-                Message = "2FA verified successfully!",
+                Message = "تم التحقق الثنائي وتسجيل الدخول بنجاح!",
                 Token = token,
                 User = MapToDto(user)
             };
+        }
+
+        public async Task<AuthResponseDto> GoogleLoginAsync(GoogleLoginDto dto)
+        {
+            var clientId = _config["Google:ClientId"];
+            if (string.IsNullOrWhiteSpace(clientId))
+            {
+                return new AuthResponseDto
+                {
+                    Success = false,
+                    Message = "تسجيل الدخول عبر Google غير مفعّل بعد. أضف Google:ClientId في appsettings.Development.json."
+                };
+            }
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                var resp = await client.GetAsync($"https://oauth2.googleapis.com/tokeninfo?id_token={Uri.EscapeDataString(dto.IdToken)}");
+                if (!resp.IsSuccessStatusCode)
+                {
+                    return new AuthResponseDto { Success = false, Message = "رمز المصادقة من Google غير صالح أو منتهي الصلاحية." };
+                }
+
+                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                var root = doc.RootElement;
+                var aud = root.TryGetProperty("aud", out var a) ? a.GetString() : null;
+                var email = root.TryGetProperty("email", out var em) ? em.GetString() : null;
+                var verified = root.TryGetProperty("email_verified", out var ev) ? ev.GetString() : null;
+                var name = root.TryGetProperty("name", out var nm) ? nm.GetString() : null;
+                var picture = root.TryGetProperty("picture", out var pic) ? pic.GetString() : null;
+
+                if (aud != clientId || verified != "true" || string.IsNullOrWhiteSpace(email))
+                {
+                    return new AuthResponseDto { Success = false, Message = "فشل التحقق من حساب Google." };
+                }
+
+                var normalizedEmail = email.Trim().ToLower();
+                var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
+
+                if (user != null)
+                {
+                    if (user.Role == "Admin")
+                        return new AuthResponseDto { Success = false, Message = "حسابات الإدارة تتطلب الدخول عبر بوابة الإدارة والمصادقة الثنائية." };
+                    if (!user.IsActive)
+                        return new AuthResponseDto { Success = false, Message = "تم إيقاف هذا الحساب من قبل الإدارة." };
+                }
+                else
+                {
+                    var role = dto.Role == "Seller" ? "Seller" : "Buyer";
+                    user = new User
+                    {
+                        FullName = string.IsNullOrWhiteSpace(name) ? normalizedEmail.Split('@')[0] : name.Trim(),
+                        Email = normalizedEmail,
+                        PasswordHash = DbInitializer.HashPassword(Guid.NewGuid().ToString("N")),
+                        Role = role,
+                        IsActive = true,
+                        IsVerified = role != "Seller",
+                        ProfilePicture = picture,
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    _context.Users.Add(user);
+                    await _context.SaveChangesAsync();
+                }
+
+                var token = GenerateJwtToken(user);
+                return new AuthResponseDto
+                {
+                    Success = true,
+                    Message = "تم تسجيل الدخول بحساب Google بنجاح!",
+                    Token = token,
+                    User = MapToDto(user)
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Google OAuth verification failed");
+                return new AuthResponseDto { Success = false, Message = "تعذر التحقق من حساب Google." };
+            }
         }
 
         public async Task<AuthResponseDto> ForgotPasswordAsync(ForgotPasswordDto dto)

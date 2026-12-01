@@ -23,3 +23,6 @@ desktop.ini
 *.db-shm
 *.db-wal
 *.db-journal
+
+# Local secrets (SMTP / OAuth)
+appsettings.Development.json
