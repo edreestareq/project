@@ -1,0 +1,39 @@
+<Solution>
+  <Folder Name="/Analysis Service/">
+    <Project Path="Analysis Service.API/Analysis Service.API.csproj" />
+    <Project Path="Analysis Service.BL/Analysis Service.BL.csproj" />
+    <Project Path="Analysis Service.DAL/Analysis Service.DAL.csproj" />
+    <Project Path="Analysis Service.Domain/Analysis Service.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Car Service/">
+    <Project Path="Car Service.API/Car Service.API.csproj" />
+    <Project Path="Car Service.BL/Car Service.BL.csproj" />
+    <Project Path="Car Service.DAL/Car Service.DAL.csproj" />
+    <Project Path="Car Service.Domain/Car Service.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Message Service/">
+    <Project Path="Message Service.API/Message Service.API.csproj" />
+    <Project Path="Message Service.BL/Message Service.BL.csproj" />
+    <Project Path="Message Service.DAL/Message Service.DAL.csproj" />
+    <Project Path="Message Service.Domain/Message Service.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Notification Service/">
+    <Project Path="Notification Service.API/Notification Service.API.csproj" />
+    <Project Path="Notification Service.BL/Notification Service.BL.csproj" />
+    <Project Path="Notification Service.DAL/Notification Service.DAL.csproj" />
+    <Project Path="Notification Service.Domain/Notification Service.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Payment Service/">
+    <Project Path="Payment Service.API/Payment Service.API.csproj" />
+    <Project Path="Payment Service.BL/Payment Service.BL.csproj" />
+    <Project Path="Payment Service.DAL/Payment Service.DAL.csproj" />
+    <Project Path="Payment Service.Domain/Payment Service.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Auth Service/">
+    <Project Path="Auth Service.API/Auth Service.API.csproj" />
+    <Project Path="Auth Service.BL/Auth Service.BL.csproj" />
+    <Project Path="Auth Service.DAL/Auth Service.DAL.csproj" />
+    <Project Path="Auth Service.Domain/Auth Service.Domain.csproj" />
+  </Folder>
+  <Project Path="Gateway API/Gateway API.csproj" />
+</Solution>

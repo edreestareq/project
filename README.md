@@ -1,68 +1,87 @@
-# 🚗 منصة كراجك (KARAJAK AI) - Web-Based Car Sales Platform Powered by AI
+# 🚗 منصة كراجك (KARAJAK AI) - AI-Powered Car Commerce Platform (Microservices Architecture)
 ## مشروع تخرج جامعة الشرق الأوسط (MEU) - كلية تكنولوجيا المعلومات
-**إعداد الطلاب:** نارت خماش  & إدريس السلاج   
+**إعداد الطلاب:** نارت خماش & إدريس السلاج  
 **إشراف:** د. سامر حنا
 
 ---
 
 ## 📌 نبذة عن المشروع
-منصة ويب متكاملة وتفاعلية لبيع وشراء السيارات الحديثة والفاخرة مدعومة بالذكاء الاصطناعي (**Google Gemini API**).  
-تتيح المنصة تجربة متكاملة لثلاثة أدوار رئيسية (**المشتري / Buyer**، **البائع / Seller**، و**مدير النظام / Administrator**) مع دعم كامل للبحث باللغة الطبيعية، التسعير والتوصيات الذكية، الحجز، الدفع الإلكتروني، المحادثات المباشرة، ولوحة تحكم إدارية متطورة.
+منصة ويب متكاملة وتفاعلية لبيع وشراء السيارات الحديثة والفاخرة مدعومة بالذكاء الاصطناعي (**Google Gemini API**)، مبنية وفق معمارية **Microservices + API Gateway (Ocelot)** مع تقسيم كل خدمة إلى **4 طبقات نظيفة (4-Layer Clean Architecture: `API` / `BL` / `DAL` / `Domain`)** وقواعد بيانات مستقلة على **Microsoft SQL Server**.
+
+تتيح المنصة تجربة متكاملة لثلاثة أدوار رئيسية (**المشتري / Buyer**، **البائع / Seller**، و**مدير النظام / Administrator**) مع عزل كامل للصلاحيات، البحث الذكي باللغة الطبيعية، التوصيات والتسعير الذكي، الحجز والدفع الإلكتروني، المحادثات المباشرة، الإشعارات، والتحقق الثنائي الحقيقي عبر البريد الإلكتروني (2FA OTP).
+
+---
+
+## 🏗️ معمارية النظام (Microservices & 4-Layer Architecture)
+يضم الحل البرمجي **`Gateway API.slnx`** إجمالي **25 مشروعاً (`.csproj`)**:
+
+| المكوّن / الخدمة | المنفذ (Port) | قاعدة بيانات SQL Server | الطبقات والمشاريع | المسؤوليات الرئيسية |
+| :--- | :---: | :--- | :--- | :--- |
+| **Gateway API** | `5112` | — | `Gateway API` | بوابة **Ocelot API Gateway** لتوجيه جميع طلبات `/api/*`، واستضافة واجهة المستخدم (`wwwroot/`)، وتشغيل الخدمات المصغّرة تلقائياً |
+| **Car Service** | `7001` | `Karajak_CarDb` | `.API`, `.BL`, `.DAL`, `.Domain` | إدارة إعلانات السيارات، رفع الصور، الحجوزات، الفواتير، التقييمات، البلاغات، واعتماد الإعلانات إدارياً |
+| **Payment Service** | `7002` | `Karajak_PaymentDb` | `.API`, `.BL`, `.DAL`, `.Domain` | بوابة الدفع الإلكتروني (`Checkout`)، سجل الحركات المالية، وتصدير التقارير المالية (`CSV`) |
+| **Message Service** | `7003` | `Karajak_MessageDb` | `.API`, `.BL`, `.DAL`, `.Domain` | مركز المحادثات الفورية بين المشتري والبائع مع ربط سياق السيارة |
+| **Notification Service** | `7004` | `Karajak_NotificationDb` | `.API`, `.BL`, `.DAL`, `.Domain` | إدارة الإشعارات الفورية عبر جميع الخدمات وتحديث حالة القراءة |
+| **Analysis Service** | `7005` | `Karajak_AnalysisDb` | `.API`, `.BL`, `.DAL`, `.Domain` | محرك الذكاء الاصطناعي (**Google Gemini AI**): البحث باللغة الطبيعية، التوصيات، تحليل الأسعار، والمساعد الذكي |
+| **Auth Service** | `7006` | `Karajak_AuthDb` | `.API`, `.BL`, `.DAL`, `.Domain` | التسجيل، تسجيل الدخول (`JWT`)، تسجيل الدخول عبر **Google OAuth**، التحقق الثنائي للأدمن (`SMTP 2FA OTP`)، وإدارة المستخدمين وإعدادات المنصة |
 
 ---
 
 ## 🛠️ التقنيات المستخدمة (Technology Stack)
-- **Backend:** ASP.NET Core Web API (.NET 10)
-- **Database:** Relational Database مع Entity Framework Core (3NF Schema)
-- **AI Integration:** Google Gemini API (تحليل استفسارات اللغة الطبيعية وتوليد التوصيات والتقييم السوقي)
-- **Authentication & Security:** JWT Tokens، تشفير كلمات المرور، ورمز التحقق الثنائي (2FA) للمديرين
-- **Frontend:** HTML5, CSS3, JavaScript (Vanilla Modern SPA) بتصميم فاخر ومطابق لجميع شاشات التوثيق الجامعي (Chapter 5)، مع دعم كامل للغتين (العربية والإنجليزية) والوضع الليلي/الفاتح.
+- **Backend & Microservices:** ASP.NET Core Web API (`.NET 10`) + **Ocelot API Gateway**
+- **Architecture:** 4-Layer Architecture (`API`, `BL`, `DAL`, `Domain`) لكل خدمة مصغّرة + Database-per-Service
+- **Database:** **Microsoft SQL Server** (`(localdb)\mssqllocaldb` افتراضياً) مع Entity Framework Core (`UseSqlServer`)
+- **AI Integration:** Google Gemini API
+- **Authentication & Security:** JWT Bearer Authentication، Google Sign-In (`ClientId`)، ورمز تحقق ثنائي عشوائي من 6 أرقام عبر البريد (`SMTP 2FA`)
+- **Frontend:** 22 شاشة متكاملة بملفات HTML5 و CSS3 و JavaScript مفصولة بالكامل داخل `Gateway API/wwwroot/` مع دعم العربية والإنجليزية والوضع الليلي/الفاتح
 
 ---
 
-## ⚡ كيفية تشغيل المشروع
-1. افتح مجلد المشروع في الـ Terminal:
-   ```bash
-   cd c:\Users\hp\Desktop\AspnetStarterApp
-   ```
-2. شغّل خادم ASP.NET Core:
-   ```bash
-   dotnet run
-   ```
-3. افتح المتصفح على أحد الروابط التالية:
-   - **`http://localhost:5112`**
-   - أو **`https://localhost:7265`**
+## ⚡ كيفية تشغيل المشروع كاملًا بأمر واحد
+تم تزويد **`Gateway API`** بخدمة تشغيل تلقائية (`MicroservicesOrchestratorService`) تقوم بتشغيل جميع الخدمات المصغّرة الستة (`7001..7006`) وإنشاء قواعد بيانات **SQL Server** الستة تلقائياً عند تشغيل البوابة:
+
+### الطريقة الأولى: عبر سكربت التشغيل المباشر
+```powershell
+.\run-all.ps1
+```
+*(أو بالضغط المزدوج على ملف `run-all.bat`)*
+
+### الطريقة الثانية: عبر CLI أو Visual Studio
+```powershell
+dotnet run --project "Gateway API"
+```
+ثم افتح المتصفح على الرابط:
+- **`http://localhost:5112`**
 
 ---
 
-## 🎯 الميزات الرئيسية المنجزة
-1. **بوابة المشتري (Buyer):**
-   - البحث الذكي باللغة الطبيعية باستخدام Gemini AI (مثل: *"Find me a red SUV under $40,000"*).
-   - الفلترة المتقدمة (الشركة، الموديل، السعر، سنة الصنع، الوقود: بنزين/كهرباء/هايبرد).
-   - قسم التوصيات الذكية *"Cars You Might Like"* مع نسبة المطابقة الذكية (98% AI Match).
-   - نافذة تفاصيل السيارة مع مؤشرات الذكاء الاصطناعي (القيمة التقديرية، درجة الاعتمادية 4.8/5.0، مستوى الطلب).
-   - نظام حجز وتسليم متعدد الخطوات (Schedule Handover -> Payment Method -> Confirmation).
-   - شاشة إدارة الحجوزات مع إمكانية عرض وطباعة الفاتورة الرقمية الرسمية (Digital Invoice).
-   - تقييم ومراجعة البائعين (Ratings & Reviews).
+## 🔐 إعدادات البريد الإلكتروني (SMTP) وتسجيل الدخول عبر Google (اختياري للتطوير المحلي)
+لحماية بياناتك السرية من الرفع على GitHub، ضع إعداداتك المحلية داخل ملف `Gateway API/appsettings.Development.json` (هذا الملف مستثنى تلقائياً في `.gitignore`، وتقوم البوابة بتمريره تلقائياً للخدمات المصغّرة):
 
-2. **بوابة البائع (Seller):**
-   - لوحة تحكم البائع (Seller Dashboard) مع إحصائيات الأرباح والمشاهدات ومخطط نمو المبيعات.
-   - نصائح الذكاء الاصطناعي لتسعير السيارات وتحسين جودة الإعلانات (Listing AI Insights).
-   - إدارة إعلانات السيارات (إضافة، تعديل، حذف، ومعاينة).
-   - إدارة طلبات الحجز الواردة من المشترين (قبول / رفض).
-   - سجل الأرباح والمبيعات مع إمكانية تصدير التقرير المالي كـ CSV.
+```json
+{
+  "Google": {
+    "ClientId": "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+  },
+  "Smtp": {
+    "Host": "smtp.gmail.com",
+    "Port": 587,
+    "EnableSsl": true,
+    "SenderEmail": "your-email@gmail.com",
+    "SenderName": "KARAJAK AI Security",
+    "Password": "xxxx xxxx xxxx xxxx"
+  },
+  "Gemini": {
+    "ApiKey": "YOUR_GEMINI_API_KEY"
+  }
+}
+```
+> **ملاحظة:** في حال عدم ضبط `Smtp` محلياً، يظهر رمز التحقق الثنائي للأدمن (`6-digit OTP`) مباشرة في نافذة الـ Terminal الخاصة بـ `Gateway API` لتسهيل الفحص والتجربة.
 
-3. **المحادثات المباشرة (Messaging Center):**
-   - دردشة فورية بين البائع والمشتري مع عرض سياق السيارة في رأس المحادثة.
-   - شارة ثقة الذكاء الاصطناعي (AI Trust Insight).
+---
 
-4. **لوحة تحكم المدير (Admin Console):**
-   - مراقبة مؤشرات المنصة (إجمالي المستخدمين 24,892، الإعلانات النشطة 4,102، الإيرادات $1.42M، البلاغات المعلقة).
-   - مراجعة واعتماد إعلانات السيارات (Approve / Reject مع تحديد السبب).
-   - إدارة حسابات المستخدمين (تفعيل / تجميد) وتوثيق رخص معارض السيارات (Verify Seller).
-   - مراقبة الصفقات المالية وسجل العمليات مع تصدير CSV.
-   - معالجة البلاغات والشكاوى (Remove Listing / Suspend User / Dismiss).
-   - ضبط إعدادات المنصة ومحرك تقييم الذكاء الاصطناعي.
-
-5. **المساعد الذكي العائم (Floating AI Assistant):**
-   - شات بوت ذكي متاح في جميع الصفحات للإجابة عن استفسارات السيارات والتمويل والفحص.
+## 👤 الحسابات الأساسية المجهّزة للتجربة
+تُنشأ قواعد البيانات نظيفة تماماً بدون أي إعلانات أو حجوزات وهمية، مع الحسابات الأساسية الثلاثة فقط:
+- **مدير النظام (Admin):** `admin@karajak.ai` | كلمة المرور: `Admin123!` *(يتطلب رمز 2FA OTP)*
+- **البائع (Seller):** `seller@karajak.ai` | كلمة المرور: `Seller123!`
+- **المشتري (Buyer):** `buyer@karajak.ai` | كلمة المرور: `Buyer123!`
