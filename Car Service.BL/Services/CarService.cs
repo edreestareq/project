@@ -36,8 +36,36 @@ public class CarService : ICarService
         }
     }
 
+    private static string? ValidateCarUpsert(CarUpsertDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Brand))
+            return "Brand is required.";
+        if (string.IsNullOrWhiteSpace(dto.Model))
+            return "Model is required.";
+
+        var maxYear = DateTime.UtcNow.Year + 1;
+        if (dto.Year < CarUpsertDto.MinModelYear || dto.Year > maxYear)
+            return $"Year must be between {CarUpsertDto.MinModelYear} and {maxYear}.";
+
+        if (dto.Price <= 0 || dto.Price > CarUpsertDto.MaxVehiclePrice)
+            return $"Price must be greater than 0 and at most {CarUpsertDto.MaxVehiclePrice:N0}.";
+
+        if (dto.Mileage < 0 || dto.Mileage > CarUpsertDto.MaxVehicleMileage)
+            return $"Mileage must be between 0 and {CarUpsertDto.MaxVehicleMileage:N0}.";
+
+        if (dto.RangePerCharge.HasValue && dto.RangePerCharge.Value < 0)
+            return "RangePerCharge cannot be negative.";
+
+        return null;
+    }
+
     public async Task<ServiceResult> GetCarsAsync(CarFilterDto filter)
     {
+        if (filter.Page < 1 || filter.Page > 100_000)
+            return ServiceResult.BadRequest("Page must be between 1 and 100000.");
+        if (filter.PageSize < 1 || filter.PageSize > 100)
+            return ServiceResult.BadRequest("PageSize must be between 1 and 100.");
+
         var (total, items) = await _repo.GetMarketplaceCarsAsync(filter);
         await HydrateCarsAsync(items);
         return ServiceResult.Ok(new
@@ -93,6 +121,10 @@ public class CarService : ICarService
 
     public async Task<ServiceResult> CreateListingAsync(CarUpsertDto dto, int sellerId)
     {
+        var validationError = ValidateCarUpsert(dto);
+        if (validationError != null)
+            return ServiceResult.BadRequest(validationError);
+
         var seller = await _integration.GetUserAsync(sellerId);
         if (seller == null || seller.Role != "Seller")
             return ServiceResult.Forbidden("Only registered Seller accounts can create vehicle listings.");
@@ -148,6 +180,10 @@ public class CarService : ICarService
 
     public async Task<ServiceResult> UpdateListingAsync(int id, CarUpsertDto dto, int sellerId)
     {
+        var validationError = ValidateCarUpsert(dto);
+        if (validationError != null)
+            return ServiceResult.BadRequest(validationError);
+
         var car = await _repo.GetCarByIdAsync(id);
         if (car == null) return ServiceResult.NotFound("Listing not found.");
 
@@ -158,8 +194,8 @@ public class CarService : ICarService
                 return ServiceResult.Forbidden("Not authorized to update this listing.");
         }
 
-        car.Brand = dto.Brand;
-        car.Model = dto.Model;
+        car.Brand = dto.Brand.Trim();
+        car.Model = dto.Model.Trim();
         car.Year = dto.Year;
         car.Price = dto.Price;
         car.Mileage = dto.Mileage;

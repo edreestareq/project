@@ -17,22 +17,38 @@ public class CarDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Car>()
-            .HasMany(c => c.Images)
-            .WithOne()
-            .HasForeignKey(img => img.CarId)
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Car>(entity =>
+        {
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Cars_Price_Positive", "[Price] > 0");
+                t.HasCheckConstraint("CK_Cars_Mileage_NonNegative", "[Mileage] >= 0");
+                t.HasCheckConstraint("CK_Cars_Year_Valid", "[Year] >= 1900 AND [Year] <= 2100");
+            });
 
-        modelBuilder.Entity<Car>()
-            .HasMany(c => c.Reviews)
-            .WithOne(r => r.Car)
-            .HasForeignKey(r => r.CarId)
-            .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(c => c.Images)
+                .WithOne()
+                .HasForeignKey(img => img.CarId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<Booking>()
-            .HasOne(b => b.Car)
-            .WithMany()
-            .HasForeignKey(b => b.CarId)
-            .OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(c => c.Reviews)
+                .WithOne(r => r.Car)
+                .HasForeignKey(r => r.CarId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Booking>(entity =>
+        {
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Bookings_Status_Valid", "[BookingStatus] IN (N'Pending', N'Approved', N'Cancelled', N'Completed')");
+                t.HasCheckConstraint("CK_Bookings_PurchaseMode_Valid", "[PurchaseMode] IN (N'Standard', N'Instant')");
+            });
+
+            entity.HasOne(b => b.Car)
+                .WithMany()
+                .HasForeignKey(b => b.CarId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

@@ -16,15 +16,23 @@ public class CarFilterDto
     public string? Transmission { get; set; }
     public string? Location { get; set; }
     public string? SortBy { get; set; }
+
+    [Range(1, 100_000, ErrorMessage = "Page must be between 1 and 100000.")]
     public int Page { get; set; } = 1;
+
+    [Range(1, 100, ErrorMessage = "PageSize must be between 1 and 100.")]
     public int PageSize { get; set; } = 12;
 }
 
-public class CarUpsertDto
+public class CarUpsertDto : IValidatableObject
 {
-    [Required]
+    public const int MinModelYear = 1900;
+    public const decimal MaxVehiclePrice = 100_000_000m;
+    public const int MaxVehicleMileage = 5_000_000;
+
+    [Required(AllowEmptyStrings = false)]
     public string Brand { get; set; } = string.Empty;
-    [Required]
+    [Required(AllowEmptyStrings = false)]
     public string Model { get; set; } = string.Empty;
     [Required]
     public int Year { get; set; }
@@ -45,18 +53,51 @@ public class CarUpsertDto
     public string? HybridMode { get; set; }
     public List<string> Images { get; set; } = new();
     public List<string> KeyFeatures { get; set; } = new();
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        var maxYear = DateTime.UtcNow.Year + 1;
+        if (Year < MinModelYear || Year > maxYear)
+        {
+            yield return new ValidationResult(
+                $"Year must be between {MinModelYear} and {maxYear}.",
+                new[] { nameof(Year) });
+        }
+
+        if (Price <= 0 || Price > MaxVehiclePrice)
+        {
+            yield return new ValidationResult(
+                $"Price must be greater than 0 and at most {MaxVehiclePrice:N0}.",
+                new[] { nameof(Price) });
+        }
+
+        if (Mileage < 0 || Mileage > MaxVehicleMileage)
+        {
+            yield return new ValidationResult(
+                $"Mileage must be between 0 and {MaxVehicleMileage:N0}.",
+                new[] { nameof(Mileage) });
+        }
+
+        if (RangePerCharge.HasValue && RangePerCharge.Value < 0)
+        {
+            yield return new ValidationResult(
+                "RangePerCharge cannot be negative.",
+                new[] { nameof(RangePerCharge) });
+        }
+    }
 }
 
 public class BookingCreateDto
 {
     [Required]
     public int CarId { get; set; }
-    public DateTime ScheduledHandoverDate { get; set; }
+    public DateTime? ScheduledHandoverDate { get; set; }
     public string ScheduledTimeSlot { get; set; } = "09:00 AM";
     public string DeliveryLocation { get; set; } = "KARAJAK Delivery Center";
     public decimal OfferAmount { get; set; }
     public string? Notes { get; set; }
     public string PaymentMethod { get; set; } = "Credit Card";
+    public bool IsInstantPurchase { get; set; } = false;
 }
 
 public class BookingStatusUpdateDto

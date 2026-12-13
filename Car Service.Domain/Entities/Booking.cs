@@ -26,6 +26,9 @@ public class Booking
     [MaxLength(30)]
     public string BookingStatus { get; set; } = "Pending";
 
+    [MaxLength(20)]
+    public string PurchaseMode { get; set; } = "Standard";
+
     [Column(TypeName = "decimal(18,2)")]
     public decimal OfferAmount { get; set; }
 

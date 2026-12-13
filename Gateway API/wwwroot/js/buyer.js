@@ -117,6 +117,7 @@ function renderBuyerBookings(bookings) {
 // ─── CHECKOUT & SECURE PAYMENT (Figure 5.49 & 135 & 136) ───────────────────────
 let checkoutCar = null;
 let checkoutBookingId = null;
+let uncertainPaymentBookingId = null;
 let selectedHandoverTime = '09:00 AM';
 let selectedPaymentMethod = 'Credit Card';
 
@@ -187,16 +188,47 @@ async function executeCheckoutPayment() {
     if (!user) return;
 
     const payBtn = document.querySelector('button[onclick="executeCheckoutPayment()"]');
+    const originalBtnText = payBtn ? (payBtn.dataset.originalText || payBtn.innerText || 'تأكيد ودفع الحجز الآن ←') : 'تأكيد ودفع الحجز الآن ←';
     if (payBtn) {
+        payBtn.dataset.originalText = originalBtnText;
         payBtn.disabled = true;
         payBtn.innerText = 'جاري معالجة الدفع الآمن...';
     }
 
+    const restorePayButton = () => {
+        if (payBtn) {
+            payBtn.disabled = false;
+            payBtn.innerText = originalBtnText;
+        }
+    };
+
+    const readErrorMessage = async (res, fallbackMsg) => {
+        if (!res || typeof res.json !== 'function') return fallbackMsg;
+        try {
+            const errBody = await res.json();
+            if (errBody && typeof errBody.message === 'string' && errBody.message.trim()) {
+                return errBody.message.trim();
+            }
+            if (errBody && typeof errBody.title === 'string' && errBody.title.trim()) {
+                return errBody.title.trim();
+            }
+        } catch (_) {
+            // ignore non-JSON error body
+        }
+        return fallbackMsg;
+    };
+
     try {
         let bookingIdToPay = checkoutBookingId;
 
-        // If no booking was created in advance, create one now!
-        if (!bookingIdToPay && checkoutCar) {
+        // If no booking was created in advance, create an instant-checkout booking first
+        if (!bookingIdToPay) {
+            if (!checkoutCar || !checkoutCar.id) {
+                showToast('يرجى اختيار مركبة صالحة قبل إتمام الدفع.', 'error');
+                restorePayButton();
+                return;
+            }
+
             const bookingRes = await apiCall(`/bookings?buyerId=${user.id}`, 'POST', {
                 carId: checkoutCar.id,
                 scheduledHandoverDate: new Date(Date.now() + 86400000 * 3).toISOString(),
@@ -204,23 +236,102 @@ async function executeCheckoutPayment() {
                 deliveryLocation: 'KARAJAK Delivery Center - Amman',
                 offerAmount: checkoutCar.price,
                 paymentMethod: selectedPaymentMethod,
+                isInstantPurchase: true,
                 notes: 'Booking created via Instant Checkout.'
             });
 
-            if (bookingRes && bookingRes.ok) {
-                const bData = await bookingRes.json();
-                bookingIdToPay = bData.bookingId;
+            if (!bookingRes || !bookingRes.ok) {
+                const msg = await readErrorMessage(bookingRes, 'تعذر إنشاء الحجز لهذه المركبة. يرجى المحاولة مجدداً.');
+                showToast(msg, 'error');
+                restorePayButton();
+                return;
+            }
+
+            let bData = null;
+            if (typeof bookingRes.json === 'function') {
+                try {
+                    bData = await bookingRes.json();
+                } catch (_) {
+                    bData = null;
+                }
+            }
+
+            bookingIdToPay = bData && (bData.bookingId || bData.id);
+            if (!bookingIdToPay) {
+                showToast('لم يتم استلام رقم حجز صالح من الخادم.', 'error');
+                restorePayButton();
+                return;
+            }
+
+            checkoutBookingId = String(bookingIdToPay);
+        }
+
+        const parsedBookingId = parseInt(bookingIdToPay, 10);
+        if (!Number.isFinite(parsedBookingId) || parsedBookingId <= 0) {
+            showToast('رقم الحجز غير صالح لإتمام عملية الدفع.', 'error');
+            restorePayButton();
+            return;
+        }
+
+        // If retrying after a lost/uncertain payment response for this exact booking, reconcile status first
+        let confirmedTxnCode = null;
+        if (uncertainPaymentBookingId === String(parsedBookingId)) {
+            const invoiceRes = await apiCall(`/bookings/${parsedBookingId}/invoice`);
+            if (invoiceRes && invoiceRes.ok && typeof invoiceRes.json === 'function') {
+                try {
+                    const inv = await invoiceRes.json();
+                    if (inv && inv.status === 'Completed' && inv.transactionCode && inv.transactionCode !== 'N/A') {
+                        confirmedTxnCode = inv.transactionCode;
+                        uncertainPaymentBookingId = null;
+                    }
+                } catch (_) {
+                    // proceed to idempotent checkout retry
+                }
             }
         }
 
-        // Process real payment transaction
-        if (bookingIdToPay) {
-            await apiCall('/payments/checkout', 'POST', {
-                bookingId: parseInt(bookingIdToPay, 10),
+        // Process real payment transaction when not already confirmed via reconciliation
+        if (!confirmedTxnCode) {
+            const paymentRes = await apiCall('/payments/checkout', 'POST', {
+                bookingId: parsedBookingId,
                 paymentMethod: selectedPaymentMethod,
                 cardholderName: user.fullName || 'Jonathan Doe',
                 cardNumber: '4532 8820 9011 4421'
             });
+
+            if (!paymentRes) {
+                uncertainPaymentBookingId = String(parsedBookingId);
+                showToast('تعذر التحقق من استجابة بوابة الدفع. يمكنك إعادة المحاولة بأمان.', 'error');
+                restorePayButton();
+                return;
+            }
+
+            if (!paymentRes.ok) {
+                uncertainPaymentBookingId = null;
+                const msg = await readErrorMessage(paymentRes, 'فشلت عملية الدفع. يرجى مراجعة حالة الحجز والمحاولة مجدداً.');
+                showToast(msg, 'error');
+                restorePayButton();
+                return;
+            }
+
+            let pData = null;
+            if (typeof paymentRes.json === 'function') {
+                try {
+                    pData = await paymentRes.json();
+                } catch (_) {
+                    pData = null;
+                }
+            }
+
+            if (pData && (pData.success === false || pData.paymentStatus === 'PendingConfirmation' || pData.paymentStatus === 'Failed')) {
+                uncertainPaymentBookingId = pData.paymentStatus === 'PendingConfirmation' ? String(parsedBookingId) : null;
+                showToast(pData.message || 'لم يكتمل تأكيد عملية الدفع بعد. يرجى إعادة المحاولة.', 'error');
+                restorePayButton();
+                return;
+            }
+
+            uncertainPaymentBookingId = null;
+            confirmedTxnCode = (pData && (pData.transactionCode || pData.transactionRef)) || 'CONFIRMED';
         }
 
         showToast('✅ تم تأكيد عملية الدفع والحجز بنجاح!');
@@ -238,9 +349,6 @@ async function executeCheckoutPayment() {
     } catch (err) {
         console.error('[executeCheckoutPayment]', err);
         showToast('تعذر إتمام الدفع. يرجى المحاولة لاحقاً.', 'error');
-        if (payBtn) {
-            payBtn.disabled = false;
-            payBtn.innerText = 'Pay Now →';
-        }
+        restorePayButton();
     }
 }

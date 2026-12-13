@@ -17,7 +17,9 @@ public class PaymentRepository : IPaymentRepository
     {
         if (bookingIds == null || bookingIds.Count == 0) return new List<Payment>();
         var distinct = bookingIds.Distinct().ToList();
-        return await _context.Payments.Where(p => distinct.Contains(p.BookingId)).ToListAsync();
+        return await _context.Payments
+            .Where(p => distinct.Contains(p.BookingId) && p.PaymentStatus == "Successful")
+            .ToListAsync();
     }
 
     public async Task<List<Payment>> GetAllFilteredAsync(string? status)

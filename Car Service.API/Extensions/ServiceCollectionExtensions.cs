@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<CarDbContext>(options => options.UseSqlServer(conn));
 
         services.AddHttpClient();
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<IServiceIntegrationClient, ServiceIntegrationClient>();
         services.AddScoped<ICarRepository, CarRepository>();
         services.AddScoped<ICarService, CarService>();

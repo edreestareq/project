@@ -25,6 +25,7 @@ public class BookingRef
     public int BuyerId { get; set; }
     public int CarId { get; set; }
     public string BookingStatus { get; set; } = string.Empty;
+    public string PurchaseMode { get; set; } = "Standard";
     public decimal OfferAmount { get; set; }
     public CarRef? Car { get; set; }
     public UserRef? Buyer { get; set; }

@@ -51,9 +51,18 @@ public class CarRepository : ICarRepository
             _ => query.OrderByDescending(c => c.CreatedAt)
         };
 
+        if (filter.Page < 1)
+            throw new ArgumentOutOfRangeException(nameof(filter.Page), "Page must be greater than or equal to 1.");
+        if (filter.PageSize < 1 || filter.PageSize > 100)
+            throw new ArgumentOutOfRangeException(nameof(filter.PageSize), "PageSize must be between 1 and 100.");
+
         var total = await query.CountAsync();
+        long offset = ((long)filter.Page - 1L) * filter.PageSize;
+        if (offset >= total || offset > int.MaxValue)
+            return (total, new List<Car>());
+
         var items = await query
-            .Skip((filter.Page - 1) * filter.PageSize)
+            .Skip((int)offset)
             .Take(filter.PageSize)
             .ToListAsync();
 

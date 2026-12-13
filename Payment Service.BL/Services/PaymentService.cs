@@ -46,38 +46,135 @@ public class PaymentService : IPaymentService
         if (booking.Buyer == null || booking.Buyer.Role != "Buyer")
             return ServiceResult.Forbidden("Only Buyer accounts can complete vehicle payments.");
 
-        if (booking.BookingStatus == "Completed")
+        var car = booking.Car;
+        if (car == null)
+            return ServiceResult.BadRequest("Associated vehicle not found.");
+
+        var existing = await _repo.GetByBookingIdAsync(booking.Id);
+
+        // Reconcile recovery case: earlier payment attempt wrote PendingConfirmation and Car Service completed before network drop
+        if (existing != null && existing.PaymentStatus == "PendingConfirmation" && booking.BookingStatus == "Completed")
+        {
+            existing.PaymentStatus = "Successful";
+            existing.TransactionDate = DateTime.UtcNow;
+            await _repo.AddOrUpdateAsync(existing);
+            await DispatchPaymentNotificationsAsync(client, booking, car, existing.Amount, existing.TransactionCode);
+            return ServiceResult.Ok(new
+            {
+                success = true,
+                reconciled = true,
+                transactionCode = existing.TransactionCode,
+                transactionRef = existing.TransactionCode,
+                totalAmount = existing.Amount,
+                amountPaid = booking.OfferAmount > 0 ? booking.OfferAmount : car.Price,
+                paymentMethod = existing.PaymentMethod,
+                bookingId = booking.Id,
+                receiptUrl = existing.ReceiptUrl,
+                message = "Payment reconciled and confirmed successfully."
+            });
+        }
+
+        if (booking.BookingStatus == "Completed" || (existing != null && existing.PaymentStatus == "Successful"))
             return ServiceResult.BadRequest("تم دفع قيمة هذا الحجز مسبقاً.");
 
         if (booking.BookingStatus == "Cancelled")
             return ServiceResult.BadRequest("لا يمكن إتمام الدفع لحجز ملغى.");
 
-        var car = booking.Car;
-        if (car == null)
-            return ServiceResult.BadRequest("Associated vehicle not found.");
+        var isInstantPurchase = string.Equals(booking.PurchaseMode, "Instant", StringComparison.OrdinalIgnoreCase);
+        if (booking.BookingStatus != "Approved" && !isInstantPurchase)
+        {
+            return ServiceResult.Conflict("لا يمكن إتمام الدفع قبل موافقة البائع على الحجز (Booking requires seller approval before checkout).");
+        }
 
         if (car.Status == "Sold")
             return ServiceResult.BadRequest("هذه المركبة مباعة بالفعل.");
 
-        var existing = await _repo.GetByBookingIdAsync(booking.Id);
-        if (existing != null && existing.PaymentStatus == "Successful")
-            return ServiceResult.BadRequest("تم دفع قيمة هذا الحجز مسبقاً.");
-
-        var totalAmount = (booking.OfferAmount > 0 ? booking.OfferAmount : car.Price) + 450.00m;
-        var txnCode = $"TXN-{Guid.NewGuid().ToString("N")[..10].ToUpper()}";
+        var baseAmount = booking.OfferAmount > 0 ? booking.OfferAmount : car.Price;
+        var totalAmount = baseAmount + 450.00m;
+        var txnCode = existing != null && !string.IsNullOrWhiteSpace(existing.TransactionCode)
+            ? existing.TransactionCode
+            : $"TXN-{Guid.NewGuid().ToString("N")[..10].ToUpper()}";
 
         var payment = existing ?? new Payment { BookingId = booking.Id, BuyerId = booking.BuyerId };
         payment.Amount = totalAmount;
-        payment.PaymentMethod = dto.PaymentMethod ?? "Credit Card";
-        payment.PaymentStatus = "Successful";
+        payment.PaymentMethod = string.IsNullOrWhiteSpace(dto.PaymentMethod) ? "Credit Card" : dto.PaymentMethod;
+        payment.PaymentStatus = "PendingConfirmation";
         payment.TransactionCode = txnCode;
         payment.TransactionDate = DateTime.UtcNow;
         payment.ReceiptUrl = $"/api/bookings/{booking.Id}/invoice";
 
         await _repo.AddOrUpdateAsync(payment);
 
-        await client.PatchAsync($"{CarBase}/api/bookings/internal/{booking.Id}/complete-payment", null);
+        // Acknowledge downstream booking completion with bounded idempotent retry
+        var downstreamConfirmed = await TryCompleteBookingDownstreamAsync(client, booking.Id);
+        if (!downstreamConfirmed)
+        {
+            _logger.LogError(
+                "Downstream booking completion failed for BookingId={BookingId}, Txn={TxnCode}. Payment remains PendingConfirmation.",
+                booking.Id, txnCode);
 
+            return ServiceResult.BadGateway(new
+            {
+                success = false,
+                paymentStatus = "PendingConfirmation",
+                transactionCode = txnCode,
+                bookingId = booking.Id,
+                message = "تعذر تأكيد إغلاق الحجز حالياً. تم حفظ العملية بانتظار التأكيد ويمكنك إعادة المحاولة بأمان دون تكرار السحب."
+            });
+        }
+
+        payment.PaymentStatus = "Successful";
+        payment.TransactionDate = DateTime.UtcNow;
+        await _repo.AddOrUpdateAsync(payment);
+
+        await DispatchPaymentNotificationsAsync(client, booking, car, totalAmount, txnCode);
+
+        return ServiceResult.Ok(new
+        {
+            success = true,
+            transactionCode = txnCode,
+            transactionRef = txnCode,
+            totalAmount,
+            amountPaid = baseAmount,
+            paymentMethod = payment.PaymentMethod,
+            bookingId = booking.Id,
+            receiptUrl = payment.ReceiptUrl,
+            message = "Payment completed successfully! Vehicle handover confirmed."
+        });
+    }
+
+    private async Task<bool> TryCompleteBookingDownstreamAsync(HttpClient client, int bookingId)
+    {
+        for (int attempt = 1; attempt <= 2; attempt++)
+        {
+            try
+            {
+                using var resp = await client.PatchAsync($"{CarBase}/api/bookings/internal/{bookingId}/complete-payment", null);
+                if (resp.IsSuccessStatusCode)
+                    return true;
+
+                if ((int)resp.StatusCode < 500)
+                {
+                    _logger.LogWarning(
+                        "Car Service rejected booking completion for BookingId={BookingId} with HTTP {StatusCode}.",
+                        bookingId, (int)resp.StatusCode);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Attempt {Attempt} to complete booking {BookingId} failed.", attempt, bookingId);
+            }
+
+            if (attempt < 2)
+                await Task.Delay(150);
+        }
+
+        return false;
+    }
+
+    private async Task DispatchPaymentNotificationsAsync(HttpClient client, BookingRef booking, CarRef car, decimal totalAmount, string txnCode)
+    {
         try
         {
             await client.PostAsJsonAsync($"{NotificationBase}/api/notifications/internal", new
@@ -92,7 +189,7 @@ public class PaymentService : IPaymentService
             {
                 userId = car.SellerId,
                 title = "Vehicle Sold & Payment Received!",
-                content = $"{booking.Buyer.FullName} completed full payment for {car.Year} {car.Brand} {car.Model}. Funds will be transferred according to your payout settings.",
+                content = $"{booking.Buyer?.FullName} completed full payment for {car.Year} {car.Brand} {car.Model}. Funds will be transferred according to your payout settings.",
                 type = "Payment"
             });
         }
@@ -100,17 +197,6 @@ public class PaymentService : IPaymentService
         {
             _logger.LogWarning(ex, "Notification dispatch failed after checkout");
         }
-
-        return ServiceResult.Ok(new
-        {
-            success = true,
-            transactionCode = txnCode,
-            totalAmount,
-            paymentMethod = payment.PaymentMethod,
-            bookingId = booking.Id,
-            receiptUrl = payment.ReceiptUrl,
-            message = "Payment completed successfully! Vehicle handover confirmed."
-        });
     }
 
     private async Task HydratePaymentsAsync(List<Payment> payments)

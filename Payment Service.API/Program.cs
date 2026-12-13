@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Payment_Service.API.Extensions;
 using Payment_Service.DAL.Context;
 
@@ -14,6 +15,12 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<PaymentDbContext>();
     db.Database.EnsureCreated();
+    db.Database.ExecuteSqlRaw(@"
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Payments_BookingId' AND object_id = OBJECT_ID('dbo.Payments'))
+        BEGIN
+            CREATE UNIQUE INDEX [IX_Payments_BookingId] ON [dbo].[Payments]([BookingId]);
+        END;
+    ");
 }
 
 app.UseExceptionHandler();

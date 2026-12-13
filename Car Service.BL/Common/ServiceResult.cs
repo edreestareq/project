@@ -11,4 +11,5 @@ public class ServiceResult
     public static ServiceResult Unauthorized(string message) => new() { StatusCode = 401, Data = new { message } };
     public static ServiceResult Forbidden(string message) => new() { StatusCode = 403, Data = new { message } };
     public static ServiceResult NotFound(string message) => new() { StatusCode = 404, Data = new { message } };
+    public static ServiceResult Conflict(string message) => new() { StatusCode = 409, Data = new { message } };
 }
