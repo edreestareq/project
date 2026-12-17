@@ -162,7 +162,7 @@ function updateCheckoutSummary(car) {
     if (titleEl) titleEl.innerText = `${car.year} ${car.brand} ${car.model}`;
 
     const basePrice = car.price || 54200;
-    const taxes = Math.round(basePrice * 0.06);
+    const taxes = Math.round(basePrice * 0.06 * 100) / 100;
     const total = basePrice + 450 + taxes;
 
     if (priceEl) priceEl.innerText = formatCurrency(basePrice);

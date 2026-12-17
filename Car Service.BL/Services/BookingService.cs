@@ -216,8 +216,15 @@ public class BookingService : IBookingService
 
         var subtotal = booking.OfferAmount > 0 ? booking.OfferAmount : (booking.Car?.Price ?? 0);
         var processingFee = 450.00m;
-        var taxes = Math.Round(subtotal * 0.06m, 2);
+        var taxes = Math.Round(subtotal * 0.06m, 2, MidpointRounding.AwayFromZero);
         var total = subtotal + processingFee + taxes;
+
+        // Once paid, the invoice must mirror the recorded payment exactly (single source of truth)
+        if (booking.Payment != null && booking.Payment.PaymentStatus == "Successful")
+        {
+            total = booking.Payment.Amount;
+            taxes = Math.Round(total - subtotal - processingFee, 2, MidpointRounding.AwayFromZero);
+        }
 
         return ServiceResult.Ok(new
         {

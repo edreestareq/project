@@ -102,7 +102,7 @@ public class BookingCreateDto
 
 public class BookingStatusUpdateDto
 {
-    public string Status { get; set; } = "Approved";
+    public string? Status { get; set; }
     public string? Reason { get; set; }
 }
 

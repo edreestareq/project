@@ -90,7 +90,8 @@ public class PaymentService : IPaymentService
             return ServiceResult.BadRequest("هذه المركبة مباعة بالفعل.");
 
         var baseAmount = booking.OfferAmount > 0 ? booking.OfferAmount : car.Price;
-        var totalAmount = baseAmount + 450.00m;
+        // Single pricing policy shared with invoices: subtotal + 450 processing fee + 6% tax (rounded to 2 decimals)
+        var totalAmount = baseAmount + 450.00m + Math.Round(baseAmount * 0.06m, 2, MidpointRounding.AwayFromZero);
         var txnCode = existing != null && !string.IsNullOrWhiteSpace(existing.TransactionCode)
             ? existing.TransactionCode
             : $"TXN-{Guid.NewGuid().ToString("N")[..10].ToUpper()}";
