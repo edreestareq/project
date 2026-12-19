@@ -119,6 +119,9 @@ public class CarService : ICarService
         return ServiceResult.Ok(new { url = $"/uploads/cars/{savedName}" });
     }
 
+    private static string OrDefault(string? value, string fallback)
+        => string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
+
     public async Task<ServiceResult> CreateListingAsync(CarUpsertDto dto, int sellerId)
     {
         var validationError = ValidateCarUpsert(dto);
@@ -137,10 +140,10 @@ public class CarService : ICarService
             Year = dto.Year,
             Price = dto.Price,
             Mileage = dto.Mileage,
-            FuelType = dto.FuelType,
-            Transmission = dto.Transmission,
-            Color = dto.Color,
-            Location = dto.Location,
+            FuelType = OrDefault(dto.FuelType, "Petrol"),
+            Transmission = OrDefault(dto.Transmission, "Automatic"),
+            Color = OrDefault(dto.Color, "Not specified"),
+            Location = OrDefault(dto.Location, "Amman, Jordan"),
             Description = string.IsNullOrWhiteSpace(dto.Description) ? string.Empty : dto.Description.Trim(),
             DriveTrain = string.IsNullOrWhiteSpace(dto.DriveTrain) ? null : dto.DriveTrain.Trim(),
             BatteryCapacity = dto.BatteryCapacity,
@@ -199,11 +202,11 @@ public class CarService : ICarService
         car.Year = dto.Year;
         car.Price = dto.Price;
         car.Mileage = dto.Mileage;
-        car.FuelType = dto.FuelType;
-        car.Transmission = dto.Transmission;
-        car.Color = dto.Color;
-        car.Location = dto.Location;
-        car.Description = dto.Description ?? string.Empty;
+        car.FuelType = OrDefault(dto.FuelType, car.FuelType ?? "Petrol");
+        car.Transmission = OrDefault(dto.Transmission, car.Transmission ?? "Automatic");
+        car.Color = OrDefault(dto.Color, car.Color ?? "Not specified");
+        car.Location = OrDefault(dto.Location, car.Location ?? "Amman, Jordan");
+        car.Description = dto.Description?.Trim() ?? string.Empty;
         car.DriveTrain = dto.DriveTrain ?? car.DriveTrain;
 
         if (dto.Images != null && dto.Images.Count > 0)

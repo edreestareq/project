@@ -39,11 +39,12 @@ public class CarUpsertDto : IValidatableObject
     [Required]
     public decimal Price { get; set; }
     public int Mileage { get; set; }
-    public string FuelType { get; set; } = "Petrol";
-    public string Transmission { get; set; } = "Automatic";
-    public string Color { get; set; } = "Black";
-    public string Location { get; set; } = "Amman, Jordan";
-    public string Description { get; set; } = string.Empty;
+    // Optional fields: omitted / null / blank inputs are accepted and normalized by CarService.
+    public string? FuelType { get; set; } = "Petrol";
+    public string? Transmission { get; set; } = "Automatic";
+    public string? Color { get; set; } = "Black";
+    public string? Location { get; set; } = "Amman, Jordan";
+    public string? Description { get; set; } = string.Empty;
     public string? DriveTrain { get; set; } = "AWD";
     public string? BatteryCapacity { get; set; }
     public string? ChargingType { get; set; }
@@ -51,8 +52,8 @@ public class CarUpsertDto : IValidatableObject
     public string? EngineSize { get; set; }
     public string? FuelConsumption { get; set; }
     public string? HybridMode { get; set; }
-    public List<string> Images { get; set; } = new();
-    public List<string> KeyFeatures { get; set; } = new();
+    public List<string>? Images { get; set; } = new();
+    public List<string>? KeyFeatures { get; set; } = new();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

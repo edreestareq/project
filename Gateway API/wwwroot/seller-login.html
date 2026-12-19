@@ -18,7 +18,7 @@
 
             <div class="role-badge-seller">بائع / معرض (Seller Hub)</div>
 
-            <div id="seller-error" class="error-box"></div>
+            <div id="seller-error" class="error-box is-hidden" role="alert" aria-live="assertive"></div>
 
             <form onsubmit="handleSellerLogin(event)">
                 <div class="u-3e6360">
@@ -72,7 +72,7 @@
                     body: JSON.stringify({ email, password })
                 });
 
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok || !data.success) {
                     errorBox.innerText = data.message || "البريد الإلكتروني أو كلمة المرور غير صحيحة";
                     errorBox.classList.remove('is-hidden');

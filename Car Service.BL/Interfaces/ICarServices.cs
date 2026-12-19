@@ -25,7 +25,7 @@ public interface IBookingService
     Task<ServiceResult> GetMyBookingsAsync(int buyerId);
     Task<ServiceResult> GetSellerBookingsAsync(int sellerId);
     Task<ServiceResult> UpdateBookingStatusAsync(int id, BookingStatusUpdateDto dto);
-    Task<ServiceResult> GetInvoiceAsync(int id);
+    Task<ServiceResult> GetInvoiceAsync(int id, int? requesterId = null, string? requesterRole = null);
     Task<ServiceResult> GetInternalBookingAsync(int id);
     Task<ServiceResult> GetInternalBookingsBatchAsync(List<int> ids);
     Task<ServiceResult> CompleteBookingPaymentInternalAsync(int id);

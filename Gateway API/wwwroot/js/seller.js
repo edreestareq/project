@@ -223,7 +223,7 @@ function initAddListing() {
         const location = document.getElementById('location')?.value.trim() || '';
         const description = document.getElementById('description')?.value.trim() || null;
         const rawFeatures = document.getElementById('keyFeatures')?.value.trim() || '';
-        const keyFeatures = rawFeatures ? rawFeatures.split(',').map(s => s.trim()).filter(Boolean) : null;
+        const keyFeatures = rawFeatures ? rawFeatures.split(',').map(s => s.trim()).filter(Boolean) : [];
 
         if (!make || !model || !year || price <= 0 || !fuelType || !transmission || !location) {
             showToast('يرجى تعبئة الحقول الأساسية المطلوبة (*).', 'error');
@@ -273,7 +273,16 @@ function initAddListing() {
             });
 
             if (!res || !res.ok) {
-                showToast('حدث خطأ أثناء إضافة السيارة.', 'error');
+                let detail = '';
+                try {
+                    const errBody = res ? await res.json() : null;
+                    if (errBody && errBody.errors) {
+                        detail = ' ' + Object.entries(errBody.errors).map(([f, m]) => `${f}: ${[].concat(m).join(', ')}`).join(' | ');
+                    } else if (errBody && (errBody.message || errBody.title)) {
+                        detail = ' ' + (errBody.message || errBody.title);
+                    }
+                } catch (_) { /* non-JSON error body */ }
+                showToast('حدث خطأ أثناء إضافة السيارة.' + detail, 'error');
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerText = 'حفظ وإرسال الإعلان للتدقيق ←';

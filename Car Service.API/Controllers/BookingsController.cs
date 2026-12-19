@@ -42,7 +42,9 @@ public class BookingsController : ControllerBase
     [HttpGet("{id:int}/invoice")]
     public async Task<IActionResult> GetInvoice(int id)
     {
-        var res = await _bookingService.GetInvoiceAsync(id);
+        int? requesterId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : null;
+        var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        var res = await _bookingService.GetInvoiceAsync(id, requesterId, role);
         return StatusCode(res.StatusCode, res.Data);
     }
 

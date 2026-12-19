@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إيصال الدفع | KARAJAK AI</title>
+    <link rel="stylesheet" href="/css/pages/receipt.css?v=202612191">
+</head>
+<body>
+    <main class="receipt-wrap">
+        <div class="receipt-toolbar no-print">
+            <a href="/buyer-dashboard.html" class="rc-btn rc-btn-outline">← العودة إلى حجوزاتي</a>
+            <button type="button" class="rc-btn" id="print-btn" disabled>تنزيل / طباعة PDF</button>
+        </div>
+
+        <div id="receipt-error" class="receipt-error is-hidden" role="alert"></div>
+
+        <section id="receipt-card" class="receipt-card is-hidden">
+            <header class="receipt-head">
+                <div>
+                    <h1>KARAJAK</h1>
+                    <div class="muted">إيصال دفع رسمي</div>
+                </div>
+                <div class="receipt-ref">
+                    <div><strong>رقم الفاتورة:</strong> <span id="rc-invoice"></span></div>
+                    <div><strong>رقم الحجز:</strong> #<span id="rc-booking"></span></div>
+                    <div><strong>المرجع المالي:</strong> <span id="rc-txn"></span></div>
+                    <div><strong>تاريخ الدفع:</strong> <span id="rc-paid-date"></span></div>
+                </div>
+            </header>
+
+            <div class="receipt-grid">
+                <div><span class="muted">المشتري</span><div id="rc-buyer"></div></div>
+                <div><span class="muted">البائع / المعرض</span><div id="rc-seller"></div></div>
+                <div><span class="muted">المركبة</span><div id="rc-vehicle"></div></div>
+                <div><span class="muted">طريقة الدفع</span><div id="rc-method"></div></div>
+                <div><span class="muted">موعد التسليم</span><div><span id="rc-handover-date"></span> • <span id="rc-handover-time"></span></div></div>
+                <div><span class="muted">مكان الاستلام</span><div id="rc-location"></div></div>
+            </div>
+
+            <table class="receipt-table">
+                <tbody>
+                    <tr><td>سعر المركبة</td><td id="rc-subtotal"></td></tr>
+                    <tr><td>رسوم المعالجة</td><td id="rc-fee"></td></tr>
+                    <tr><td>الضريبة (6%)</td><td id="rc-tax"></td></tr>
+                    <tr class="total"><td>الإجمالي المدفوع</td><td id="rc-total"></td></tr>
+                </tbody>
+            </table>
+            <div class="muted receipt-foot">تم إصدار هذا الإيصال إلكترونياً من نظام KARAJAK ولا يحتاج إلى توقيع.</div>
+        </section>
+    </main>
+
+    <script src="/js/auth.js?v=202612011"></script>
+    <script src="/js/receipt.js?v=202612191"></script>
+</body>
+</html>

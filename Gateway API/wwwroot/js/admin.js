@@ -722,34 +722,85 @@ async function loadAdminSettings() {
         if (!res || !res.ok) return;
 
         const s = await res.json();
-        const nameInput = document.querySelector('input[value="KARAJAK AI"]');
-        if (nameInput) nameInput.value = s.platformName || 'KARAJAK AI';
+        // Keep the full saved object so fields without a control (maintenance mode, Gemini model) survive a save
+        window.__adminSettings = s;
 
-        const emailInput = document.querySelector('input[value="support@karajak.ai"]');
-        if (emailInput) emailInput.value = s.supportEmail || 'support@karajak.ai';
+        const nameInput = document.getElementById('settings-platform-name');
+        if (nameInput) nameInput.value = s.platformName ?? 'KARAJAK AI';
+
+        const emailInput = document.getElementById('settings-support-email');
+        if (emailInput) emailInput.value = s.supportEmail ?? 'support@karajak.ai';
+
+        const currencySelect = document.getElementById('settings-currency');
+        if (currencySelect) currencySelect.value = currencyCodeFromApi(s.baseCurrency);
+
+        // Preserve explicit false values (never use || defaults for booleans)
+        const aiSwitch = document.getElementById('settings-ai-valuation');
+        if (aiSwitch) aiSwitch.checked = s.aiValuationEngine === true;
+
+        const darkSwitch = document.getElementById('settings-dark-mode');
+        if (darkSwitch) darkSwitch.checked = s.globalDarkMode === true;
 
     } catch (err) {
         console.error('[loadAdminSettings]', err);
     }
 }
 
+// UI option values (USD / JOD) <-> API strings stored in PlatformSettings.BaseCurrency
+const ADMIN_CURRENCY_API_LABELS = { USD: 'USD ($)', JOD: 'JOD (JD)' };
+
+function currencyCodeFromApi(value) {
+    const v = String(value || '').toUpperCase();
+    return v.startsWith('JOD') ? 'JOD' : 'USD';
+}
+
 async function saveAdminSettings() {
-    const nameInput = document.querySelector('input[value="KARAJAK AI"]')?.value || 'KARAJAK AI';
-    const emailInput = document.querySelector('input[value="support@karajak.ai"]')?.value || 'support@karajak.ai';
+    const nameInput = document.getElementById('settings-platform-name');
+    const emailInput = document.getElementById('settings-support-email');
+    const currencySelect = document.getElementById('settings-currency');
+    const aiSwitch = document.getElementById('settings-ai-valuation');
+    const darkSwitch = document.getElementById('settings-dark-mode');
+    const base = window.__adminSettings || {};
 
     try {
         const res = await apiCall('/admin/settings', 'POST', {
-            platformName: nameInput,
-            supportEmail: emailInput,
-            baseCurrency: 'USD ($)',
-            aiValuationEngine: true,
-            globalDarkMode: true
+            ...base,
+            platformName: nameInput ? nameInput.value : (base.platformName ?? 'KARAJAK AI'),
+            supportEmail: emailInput ? emailInput.value : (base.supportEmail ?? 'support@karajak.ai'),
+            baseCurrency: ADMIN_CURRENCY_API_LABELS[currencySelect ? currencySelect.value : 'USD'] || 'USD ($)',
+            aiValuationEngine: aiSwitch ? aiSwitch.checked : (base.aiValuationEngine ?? true),
+            globalDarkMode: darkSwitch ? darkSwitch.checked : (base.globalDarkMode ?? true)
         });
 
         if (res && res.ok) {
             showToast('✅ تم حفظ إعدادات المنصة بنجاح!');
+            await loadAdminSettings();
         }
     } catch (err) {
         console.error('[saveAdminSettings]', err);
+    }
+}
+
+// ─── COMPLAINTS CSV EXPORT (admin-reports.html) ────────────────────────────────
+async function downloadReportsCsv() {
+    if (!requireAuth('Admin')) return;
+    try {
+        const res = await apiCall('/admin/reports/export-csv');
+        if (!res || !res.ok) {
+            showToast('تعذر تصدير البلاغات حالياً.', 'error');
+            return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `karajak-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    } catch (err) {
+        console.error('[downloadReportsCsv]', err);
+        showToast('تعذر تصدير البلاغات حالياً.', 'error');
     }
 }

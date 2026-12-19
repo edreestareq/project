@@ -78,7 +78,7 @@ function renderBuyerBookings(bookings) {
         if (isApproved) {
             actionButton = `<a href="/checkout.html?carId=${b.carId}&bookingId=${b.id}" class="btn btn-primary btn-sm u-6c6a2d">إتمام الدفع الآن ($${price.toLocaleString()}) ←</a>`;
         } else if (isPaid) {
-            actionButton = `<button class="btn btn-outline btn-sm" onclick="alert('إيصال الدفع #${b.payment?.transactionCode || b.id} موثق رسمياً بموجب نظام KARAJAK الآمن')">عرض إيصال الدفع 📄</button>`;
+            actionButton = `<a href="/receipt.html?bookingId=${b.id}" class="btn btn-outline btn-sm">عرض إيصال الدفع / تنزيل PDF 📄</a>`;
         } else if (isPending) {
             actionButton = `<span class="u-4b8e15">بانتظار موافقة المعرض على الحجز...</span>`;
         }
@@ -142,8 +142,36 @@ async function initCheckout() {
         checkoutCar = await res.json();
         updateCheckoutSummary(checkoutCar);
 
+        if (checkoutBookingId) {
+            await syncSavedHandoverSlot(checkoutBookingId);
+        }
+
     } catch (err) {
         console.error('[initCheckout]', err);
+    }
+}
+
+// "04:00 PM" -> "04:00 م" (Arabic AM/PM markers); unknown formats are returned unchanged
+function formatTimeSlot(slot) {
+    if (!slot) return '';
+    return String(slot).replace(/\s*AM$/i, ' ص').replace(/\s*PM$/i, ' م');
+}
+
+// Existing bookings already store their handover slot; reflect it and lock the picker
+async function syncSavedHandoverSlot(bookingId) {
+    try {
+        const invRes = await apiCall(`/bookings/${bookingId}/invoice`);
+        if (!invRes || !invRes.ok) return;
+        const inv = await invRes.json();
+        if (!inv || !inv.handoverTimeSlot) return;
+        selectedHandoverTime = inv.handoverTimeSlot;
+        document.querySelectorAll('.time-slot-btn').forEach(btn => {
+            const isSaved = (btn.getAttribute('onclick') || '').includes(`'${inv.handoverTimeSlot}'`);
+            btn.classList.toggle('active', isSaved);
+            btn.disabled = true;
+        });
+    } catch (_) {
+        // keep default picker behaviour if the booking cannot be read
     }
 }
 
@@ -343,6 +371,24 @@ async function executeCheckoutPayment() {
             const step3Price = document.querySelector('#step3-price');
             if (step3Price) step3Price.innerText = formatCurrency(checkoutCar.price);
         }
+
+        // Render pickup details from the saved booking (single source of truth), never a guessed slot
+        const step3Time = document.getElementById('step3-time');
+        const step3Date = document.getElementById('step3-date');
+        const step3Location = document.getElementById('step3-location');
+        let savedSlot = null;
+        try {
+            const confRes = await apiCall(`/bookings/${parsedBookingId}/invoice`);
+            if (confRes && confRes.ok && typeof confRes.json === 'function') {
+                const conf = await confRes.json();
+                savedSlot = conf && conf.handoverTimeSlot;
+                if (step3Date && conf && conf.handoverDate && conf.handoverDate !== 'Pending Schedule') step3Date.innerText = conf.handoverDate;
+                if (step3Location && conf && conf.location) step3Location.innerText = conf.location;
+            }
+        } catch (_) {
+            // fall through to pending label
+        }
+        if (step3Time) step3Time.innerText = savedSlot ? formatTimeSlot(savedSlot) : 'قيد التأكيد';
 
         nextStep(3);
 

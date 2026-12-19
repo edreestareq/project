@@ -207,10 +207,14 @@ public class BookingService : IBookingService
         return ServiceResult.Ok(new { success = true, bookingStatus = booking.BookingStatus });
     }
 
-    public async Task<ServiceResult> GetInvoiceAsync(int id)
+    public async Task<ServiceResult> GetInvoiceAsync(int id, int? requesterId = null, string? requesterRole = null)
     {
         var booking = await _repo.GetBookingByIdAsync(id);
         if (booking == null) return ServiceResult.NotFound("Booking not found.");
+
+        // A buyer may only read invoices / receipts of their own bookings
+        if (string.Equals(requesterRole, "Buyer", StringComparison.OrdinalIgnoreCase) && booking.BuyerId != requesterId)
+            return ServiceResult.Forbidden("You are not authorized to view this receipt.");
 
         await HydrateBookingsAsync(new List<Booking> { booking });
 
@@ -228,7 +232,9 @@ public class BookingService : IBookingService
 
         return ServiceResult.Ok(new
         {
+            BookingId = booking.Id,
             InvoiceNumber = $"INV-KJ-{booking.Id:D5}",
+            PaymentDate = booking.Payment?.TransactionDate.ToString("yyyy-MM-dd HH:mm 'UTC'"),
             OrderCode = $"#KJ-{booking.Id + 88400}",
             IssueDate = booking.BookingDate.ToString("MMMM dd, yyyy"),
             BuyerName = booking.Buyer?.FullName,

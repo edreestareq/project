@@ -67,7 +67,7 @@
     background: #c2410c;
 }
 .error-box {
-    display: none;
+    display: block; /* visibility is controlled solely by the .is-hidden utility class */
     background: rgba(239, 68, 68, 0.15);
     border: 1px solid #ef4444;
     color: #ef4444;
